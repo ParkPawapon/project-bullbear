@@ -8,6 +8,8 @@ import java.util.Optional;
 /** Already resolved signed influence. Truth and visibility are owned upstream. */
 public record MarketImpact(
         String id, StockId target, int bps, Channel channel, Optional<EventRef> cause) {
+    public static final int MAX_ABSOLUTE_BPS = 3000;
+
     public enum Channel {
         SENTIMENT,
         REPORT_ONLY,
@@ -26,7 +28,7 @@ public record MarketImpact(
         Objects.requireNonNull(target);
         Objects.requireNonNull(channel);
         Objects.requireNonNull(cause);
-        MarketMath.requireRange(bps, -3000, 3000, "Impact");
+        MarketMath.requireRange(bps, -MAX_ABSOLUTE_BPS, MAX_ABSOLUTE_BPS, "Impact");
         if (channel != Channel.SENTIMENT && (bps != 0 || cause.isEmpty())) {
             throw new IllegalArgumentException(
                     "An event reference may report its existing shock with zero impact");

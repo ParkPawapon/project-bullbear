@@ -99,3 +99,7 @@ See the [engineering runbook](docs/engineering/phase-01.1-runbook.md) for local 
 ## Phase 02 core domain
 
 Run the `:domain:test` and `:application:test` tasks for the headless run, economy, visibility and progression tests. The desktop shell still opens the four unavailable feature panels. [Core model](docs/architecture/domain-model.md) · [State machine](docs/architecture/game-state-machine.md) · [Phase 02 evidence](docs/engineering/phase-02-evidence.md)
+
+## Phase 04 news intelligence
+
+The headless engine generates bilingual fictional news and applies the full edition's operative influences to the seeded stock market. Run `clean check` for the deterministic news, access and market tests. [Architecture](docs/architecture/news-intelligence.md) · [Design](docs/design/phase-04-news-design-addendum.md) · [Verification and experiment commands](docs/engineering/phase-04-evidence.md)

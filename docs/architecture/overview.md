@@ -17,4 +17,6 @@ Phase 02 groups structural types under `domain.game` and keeps the stock, news a
 
 Phase 03 freezes a round's mood, noise and optional event before resolving five returns in `domain.market`. `MarketSession` in `application.market` owns accepted market state for headless callers. `GameRun` retains ownership of money and the run lifecycle. A future coordinator connects market acceptance to settlement.
 
-[Module and shell diagrams](diagrams.md) · [Domain model and sequence](domain-model.md) · [Market simulation](market-simulation.md) · [Run state machine](game-state-machine.md) · [Architecture decisions](decisions.md)
+Phase 04 freezes fictional news and truth in `domain.news`, and `application.news` projects authorized claims and accepts headless market and news state together. Its only use of the financial run is to read current source access when a trusted coordinator supplies it.
+
+[Module and shell diagrams](diagrams.md) · [Domain model and sequence](domain-model.md) · [Market simulation](market-simulation.md) · [News intelligence](news-intelligence.md) · [Run state machine](game-state-machine.md) · [Architecture decisions](decisions.md)

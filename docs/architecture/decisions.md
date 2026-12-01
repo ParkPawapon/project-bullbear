@@ -37,3 +37,9 @@ The proposal IDs come from the scoped Phase 02 brief. Source constraints come fr
 The shop starts empty or with a supplied complete layout. An offered slot can be consumed by trusted code with a matching revision. A supplied complete rotation is applied only during successful settlement, with an incremented revision. Omitting a rotation preserves the layout. Phase 07 must supply actual offers and combine payment, ownership and slot consumption atomically. Duplicates within a Java map are structurally impossible. A future parser must reject duplicates before conversion.
 
 News visibility filters only the player snapshot. Trusted round entries retain every claim while the round is current. Truth and the exact reveal policy require Phase 04. Existing seeds remain in the application random factory. The core makes no random draws and retains the current round rather than a growing run history.
+
+## Phase 04 news decisions
+
+- The news edition freezes all claims, authenticity and signed influences against the same prepared market context. One trusted owner publishes the accepted market and authorized news history together.
+- The market owns its fundamental event. News can report it with zero additional influence, while independent primary claims retain one operative influence each.
+- Access is read from the existing owner or configured fixture and captured at isolated resolution. Historical accuracy counts only authorized independent observations. See the [news architecture](news-intelligence.md) and its financial handoff.

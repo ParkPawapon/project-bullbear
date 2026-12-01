@@ -10,12 +10,12 @@
 | GD-04 | Award special currency when the player profits | Documented. Settlement and charm economy later. |
 | GD-05 | Win at stage seven with optional endless continuation | Documented. Progression later. |
 | GD-06 | Provide five stocks | `StockId` and catalog. Working identifiers are Stable, Growth, Volatile, Follower, and Wildcard. |
-| GD-07 | Random stock movement with directional probability influenced by news | Phase 03 simulates all five stocks and accepts resolved signed influence. Phase 04 supplies it from news claims. |
-| GD-08 | Choose news origin randomly among five sources | `NewsSourceId` and catalog hold only A–E. Selection later. |
-| GD-09 | Initially reveal three sources, with charms unlocking others | Documented. Application visibility policy later. |
-| GD-10 | Hidden news still influences the market | Phase 03 applies signed impacts independently of the player projection. Phase 04 supplies the full impact set. |
-| GD-11 | Sources have base reliability and profit rate | Documented. A/B/C examples are qualitative. Values and rules are open. |
-| GD-12 | False news causes movement opposite to the stated direction | Phase 04 owns truth and the source interpretation recorded in the [Phase 03 addendum](phase-03-market-design-addendum.md). |
+| GD-07 | Random stock movement with directional probability influenced by news | Phase 04 submits signed influence to the Phase 03 market for all five stocks. |
+| GD-08 | Choose news origin randomly among five sources | Phase 04 chooses among the existing IDs A–E using validated weights. |
+| GD-09 | Initially reveal three sources, with charms unlocking others | The Phase 04 projection uses the three configured entitlements. Charm operations are Phase 07. |
+| GD-10 | Hidden news still influences the market | The headless Phase 04 flow sends full operative impacts to market and filters claims by access at projection. |
+| GD-11 | Sources have base reliability and profit rate | Phase 04 validates bps credibility and influence. Actual profit rates remain settlement work. |
+| GD-12 | False news causes movement opposite to the stated direction | Phase 04 inverts signed influence. The [Phase 04 addendum](phase-04-news-design-addendum.md) records the interpretation and design-review question. |
 | GD-13 | Purchase passive charms with the special currency | Documented. Shop and economy later. |
 | GD-14 | Keep the shop available throughout play per design | Documented. Shop use case later. |
 | GD-15 | Leave a purchased slot vacant until an investment completes | Documented. Shop refresh rules later. |

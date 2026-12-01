@@ -17,6 +17,10 @@ public record RoundKey(RunId runId, int stage, int round) {
         return stage > CAMPAIGN_STAGES;
     }
 
+    public long ordinal() {
+        return (stage - 1L) * ROUNDS_PER_STAGE + round;
+    }
+
     boolean finalRound() {
         return round == ROUNDS_PER_STAGE;
     }

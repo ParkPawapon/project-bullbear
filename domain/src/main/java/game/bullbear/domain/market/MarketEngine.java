@@ -112,7 +112,7 @@ public final class MarketEngine {
         Objects.requireNonNull(key);
         Objects.requireNonNull(draws);
         MarketSnapshot accepted = state.snapshot();
-        long ordinal = (key.stage() - 1L) * RoundKey.ROUNDS_PER_STAGE + key.round();
+        long ordinal = key.ordinal();
         if (!accepted.runId().equals(key.runId())
                 || ordinal != Math.incrementExact(accepted.sequence())) {
             throw new IllegalArgumentException("Round must immediately follow this market state");

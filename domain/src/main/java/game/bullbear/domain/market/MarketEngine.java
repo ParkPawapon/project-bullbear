@@ -21,7 +21,7 @@ import java.util.function.ToIntFunction;
 
 /** Pure preparation and resolution. The application owns promotion of accepted state. */
 public final class MarketEngine {
-    private static final int MAX_IMPACTS = 64;
+    public static final int MAX_IMPACTS = 64;
     private final MarketRules rules;
 
     public record PlanningView(RoundKey key, MarketRegime mood, MarketSnapshot accepted) {}

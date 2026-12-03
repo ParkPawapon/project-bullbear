@@ -5,7 +5,7 @@ spotless = "8.12.0"
 google-java-format = "1.28.0"
 formatter-guava = "33.7.2-jre"
 jacoco = "0.8.14"
-spotbugs-plugin = "6.5.13"
+spotbugs-plugin = "6.5.15"
 spotbugs-tool = "4.10.5"
 cyclonedx = "3.6.1"
 

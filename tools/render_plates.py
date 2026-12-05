@@ -59,10 +59,13 @@ PLATES = {
     "monitor-bright": {"camera": "monitor", "charms": 2, "bulb": "bright"},
 }
 
+# Overlay parts of the design: name -> (source, width, height). Rendered at 2x on transparency.
+PARTS = {"crt-glass": ("CrtGlass.dc.html", 680, 500)}
+
 HARNESS = """<!doctype html>
 <html><head><meta charset="utf-8"><style>
 {fonts}
-html,body{{margin:0;background:#0C0A07;overflow:hidden}}
+html,body{{margin:0;background:{background};overflow:hidden}}
 *{{animation:none!important;transition:none!important}}
 </style></head><body><div id="root"></div>
 <script>
@@ -102,7 +105,9 @@ def font_faces(font_dir: Path) -> str:
     return "\n".join(rules)
 
 
-def render(chrome: str, html: Path, output: Path, scale: int) -> None:
+def render(
+    chrome: str, html: Path, output: Path, scale: int, size: tuple[int, int] = (WIDTH, HEIGHT)
+) -> None:
     subprocess.run(
         [
             chrome,
@@ -110,7 +115,8 @@ def render(chrome: str, html: Path, output: Path, scale: int) -> None:
             "--disable-gpu",
             "--hide-scrollbars",
             "--allow-file-access-from-files",
-            f"--window-size={WIDTH},{HEIGHT}",
+            "--default-background-color=00000000",
+            f"--window-size={size[0]},{size[1]}",
             f"--force-device-scale-factor={scale}",
             "--virtual-time-budget=5000",
             f"--screenshot={output}",
@@ -146,6 +152,7 @@ def main() -> int:
                 values = {**BASE, **props, "lens": lens}
                 html.write_text(
                     HARNESS.format(
+                        background="#0C0A07",
                         fonts=fonts,
                         source=json.dumps(source).replace("</", "<\\/"),
                         props=json.dumps(values),
@@ -155,6 +162,23 @@ def main() -> int:
                 output = (args.output_dir / f"{plate}.png").resolve()
                 render(args.chrome, html, output, SCALE[lens])
                 print(f"{plate}: {output.stat().st_size} bytes")
+        for name, (file_name, width, height) in PARTS.items():
+            if args.only and name not in args.only:
+                continue
+            html = Path(scratch) / f"{name}.html"
+            part = (ROOT / "plates" / file_name).read_text(encoding="utf-8")
+            html.write_text(
+                HARNESS.format(
+                    background="transparent",
+                    fonts=fonts,
+                    source=json.dumps(part).replace("</", "<\\/"),
+                    props=json.dumps({}),
+                ),
+                encoding="utf-8",
+            )
+            output = (args.output_dir / f"{name}.png").resolve()
+            render(args.chrome, html, output, 2, (width, height))
+            print(f"{name}: {output.stat().st_size} bytes")
     return 0
 
 

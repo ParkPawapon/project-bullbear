@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CRT glass overlay</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div aria-hidden="true" style="width: 680px; height: 500px; position: relative; overflow: hidden; pointer-events: none; color: #FFB347">
+  <!-- scanlines -->
+  <div style="position: absolute; inset: 0; border-radius: 40px; background: repeating-linear-gradient(to bottom, rgba(0,0,0,0) 0px, rgba(0,0,0,0) 2px, rgba(0,0,0,0.28) 2px, rgba(0,0,0,0.28) 3px)"></div>
+  <!-- the tube bulges: darker toward the curved edges -->
+  <div style="position: absolute; inset: 0; border-radius: 40px; box-shadow: inset 0 0 80px 22px rgba(0,0,0,0.78), inset 0 0 0 3px rgba(0,0,0,0.65)"></div>
+  <!-- convex glare on the glass -->
+  <div style="position: absolute; left: 34px; top: 20px; width: 380px; height: 150px; border-radius: 50%; transform: rotate(-8deg); background: radial-gradient(ellipse at 40% 40%, rgba(255,240,215,0.10) 0%, rgba(255,240,215,0) 70%)"></div>
+  <div style="position: absolute; right: 40px; bottom: 34px; width: 140px; height: 50px; border-radius: 50%; transform: rotate(-8deg); background: radial-gradient(ellipse at 50% 50%, rgba(255,240,215,0.05) 0%, rgba(255,240,215,0) 70%)"></div>
+  <!-- the bezel lip: masks the screen down to the rounded tube face -->
+  <svg width="680" height="500" viewBox="0 0 680 500" style="position: absolute; left: 0px; top: 0px">
+    <path d="M 0 0 H 680 V 500 H 0 Z M 40 0 H 640 A 40 40 0 0 1 680 40 V 460 A 40 40 0 0 1 640 500 H 40 A 40 40 0 0 1 0 460 V 40 A 40 40 0 0 1 40 0 Z" fill="#14110D" fill-rule="evenodd"></path>
+    <rect x="1.5" y="1.5" width="677" height="497" rx="39" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="3"></rect>
+  </svg>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":680,"height":500}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

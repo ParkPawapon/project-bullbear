@@ -63,20 +63,34 @@ final class MomentDeskScene implements SceneView {
                     .width(width - 56)
                     .row();
         }
+        // The design lets the buttons wrap; fill each row up to the card's inner width.
         var buttons = new Table();
+        buttons.right();
         float size = choices.size() > 2 ? 14 : 15;
+        float inner = width - 56;
+        var row = new Table();
+        float used = 0;
         for (Choice choice : choices) {
-            buttons.add(
-                            Paper.button(
-                                    context,
-                                    strings.get(choice.key()),
-                                    choice.ink(),
-                                    size,
-                                    choice.degrees(),
-                                    () -> choice.press().accept(context)))
-                    .padLeft(10);
+            var button =
+                    Paper.button(
+                            context,
+                            strings.get(choice.key()),
+                            choice.ink(),
+                            size,
+                            choice.degrees(),
+                            () -> choice.press().accept(context));
+            float needed = button.getWidth() + (used > 0 ? 10 : 0);
+            if (used > 0 && used + needed > inner) {
+                buttons.add(row).right().row();
+                row = new Table();
+                used = 0;
+                needed = button.getWidth();
+            }
+            row.add(button).padLeft(used > 0 ? 10 : 0).padTop(10);
+            used += needed;
         }
-        card.add(buttons).right().padTop(6).padBottom(0);
+        buttons.add(row).right();
+        card.add(buttons).right().padBottom(0);
         card.pack();
         card.setWidth(width);
         card.setPosition(

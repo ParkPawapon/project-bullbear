@@ -6,6 +6,7 @@ import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import game.bullbear.presentation.UiStrings;
+import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.scene.TerminalMenu;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
@@ -23,10 +24,23 @@ final class MonitorScene implements SceneView {
 
     @Override
     public void build(Group root, SceneContext context) {
+        terminal(root, context, null);
+        root.getColor().a = 0;
+        root.addAction(Actions.fadeIn(0.3f));
+    }
+
+    /**
+     * Draws the title screen and returns its screen group. A non-null {@code pointAt} marks that
+     * item and speaks its line, as when a dialog opens over the menu.
+     */
+    Group terminal(Group root, SceneContext context, String pointAt) {
         var strings = context.strings();
         var session = context.session();
         var screen = Terminal.open(root, context);
         var menu = new TerminalMenu(List.of(CONTINUE, NEW), List.of(session.hasSave(), true));
+        if (pointAt != null) {
+            menu.point(pointAt);
+        }
         var caption = new Caption[1];
 
         var top = new Table();
@@ -144,10 +158,13 @@ final class MonitorScene implements SceneView {
                     context.stepBackFromMonitor();
                     context.back();
                 });
-        caption[0] = context.caption(root, idleLine(strings, session.hasSave()));
-
-        root.getColor().a = 0;
-        root.addAction(Actions.fadeIn(0.3f));
+        caption[0] =
+                context.caption(
+                        root,
+                        pointAt == null
+                                ? idleLine(strings, session.hasSave())
+                                : strings.get("monitor.voice." + pointAt));
+        return screen;
     }
 
     static String idleLine(UiStrings strings, boolean hasSave) {
@@ -155,6 +172,15 @@ final class MonitorScene implements SceneView {
     }
 
     private static void choose(SceneContext context, String id) {
-        // The round screens and the new-contract question arrive in later scenes.
+        var session = context.session();
+        if (NEW.equals(id)) {
+            if (session.hasSave()) {
+                context.open(SceneId.NEW_CONTRACT);
+            } else {
+                // The round screens arrive later; until then signing starts the run here.
+                session.startRun();
+                context.open(SceneId.MONITOR);
+            }
+        }
     }
 }

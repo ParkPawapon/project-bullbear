@@ -34,6 +34,11 @@ public enum StageMoment {
         return tracking;
     }
 
+    /** The scene where the desk reacts, once it exists. */
+    public java.util.Optional<SceneId> desk() {
+        return SceneId.forName(name() + "_DESK");
+    }
+
     /** Whether the screen ends with a dim fourth line, as the cleared stage does. */
     public boolean footnote() {
         return footnote;

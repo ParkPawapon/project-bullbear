@@ -4,6 +4,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import game.bullbear.application.catalog.GameDesignCatalog;
@@ -33,6 +34,7 @@ public final class SceneContext {
     private final Runnable exit;
     private final List<Focusable> focusables = new ArrayList<>();
     private final UiSession session = new UiSession();
+    private boolean steppingBack;
 
     SceneContext(
             Ui ui,
@@ -107,7 +109,14 @@ public final class SceneContext {
         var area = new Actor();
         area.setName(name);
         area.setBounds(box.x(), box.stageY(), box.width(), box.height());
-        area.addListener(
+        root.addActor(area);
+        return control(area, press, hover);
+    }
+
+    /** Makes a widget clickable and reachable by keyboard; hover reports pointer and focus. */
+    public <T extends Actor> T control(T actor, Runnable press, Consumer<Boolean> hover) {
+        actor.setTouchable(Touchable.enabled);
+        actor.addListener(
                 new ClickListener() {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
@@ -118,7 +127,8 @@ public final class SceneContext {
                     public void enter(
                             InputEvent event, float x, float y, int pointer, Actor fromActor) {
                         super.enter(event, x, y, pointer, fromActor);
-                        if (pointer == -1) {
+                        if (pointer == -1
+                                && (fromActor == null || !fromActor.isDescendantOf(actor))) {
                             hover.accept(true);
                         }
                     }
@@ -127,14 +137,25 @@ public final class SceneContext {
                     public void exit(
                             InputEvent event, float x, float y, int pointer, Actor toActor) {
                         super.exit(event, x, y, pointer, toActor);
-                        if (pointer == -1) {
+                        if (pointer == -1 && (toActor == null || !toActor.isDescendantOf(actor))) {
                             hover.accept(false);
                         }
                     }
                 });
-        root.addActor(area);
-        focusables.add(new Focusable(area, press, hover));
-        return area;
+        focusables.add(new Focusable(actor, press, hover));
+        return actor;
+    }
+
+    /** Set when the camera steps back from the monitor, so the desk can play the pull-out. */
+    public void stepBackFromMonitor() {
+        steppingBack = true;
+    }
+
+    /** Whether the desk is being reached by stepping back; reading it clears it. */
+    public boolean takeStepBack() {
+        boolean value = steppingBack;
+        steppingBack = false;
+        return value;
     }
 
     List<Focusable> focusables() {

@@ -6,6 +6,7 @@ package game.bullbear.presentation.scene;
  */
 public final class UiSession {
     private final LedgerSettings settings = new LedgerSettings();
+    private final StakeDraft stake = new StakeDraft();
     private boolean runStarted;
     private String idol = DeskLayout.IDOLS.getFirst().key();
 
@@ -19,6 +20,10 @@ public final class UiSession {
             throw new IllegalArgumentException("Unknown idol " + key);
         }
         idol = key;
+    }
+
+    public StakeDraft stake() {
+        return stake;
     }
 
     public LedgerSettings settings() {

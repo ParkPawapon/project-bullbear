@@ -87,6 +87,18 @@ public final class SceneContext {
         back.run();
     }
 
+    /** Shows {@code scene} in place of the current one, so back skips the current one. */
+    public void replace(SceneId scene) {
+        flow.replace(Objects.requireNonNull(scene, "scene"));
+        open.accept(scene);
+    }
+
+    /** Leaves the current scene and shows {@code scene} in place of the one before it. */
+    public void replaceWithin(SceneId scene) {
+        flow.back();
+        replace(scene);
+    }
+
     /** Returns to the desk and forgets the way back, as after leaving the room. */
     public void flowHome() {
         flow.home();

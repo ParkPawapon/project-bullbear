@@ -12,6 +12,8 @@ public enum Plate {
     DESK_LIT("desk-lit"),
     /** The desk after a cleared stage: the contract stamped STAGE CLEARED. */
     DESK_CLEARED("desk-cleared"),
+    /** The desk after a missed goal: bulb out, idols down, contract torn and stamped VOID. */
+    DESK_VOID("desk-void"),
     /** The camera in front of the monitor. */
     MONITOR("monitor-c2"),
     /** In front of the monitor before any run: no idol beside it. */

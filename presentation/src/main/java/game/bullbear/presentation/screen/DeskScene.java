@@ -102,7 +102,10 @@ final class DeskScene implements SceneView {
                     overlay,
                     idol.box(),
                     idol.key(),
-                    () -> {},
+                    () -> {
+                        context.session().pickUp(idol.key());
+                        context.open(SceneId.IDOL);
+                    },
                     on -> {
                         if (on ? hover.enter(idol.key()) : hover.exit(idol.key())) {
                             glow.setLit(on);

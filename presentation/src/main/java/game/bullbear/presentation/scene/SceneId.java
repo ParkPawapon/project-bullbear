@@ -22,7 +22,9 @@ public enum SceneId {
     /** 06a Left the room. */
     LEFT_ROOM("06a"),
     /** 07 Round start: interest paid before the news. */
-    ROUND_START("07");
+    ROUND_START("07"),
+    /** 08 News: news.net. */
+    NEWS("08", Route.NEWS);
 
     private final String frame;
     private final Route app;

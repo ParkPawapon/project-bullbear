@@ -9,7 +9,9 @@ public enum SceneId {
     /** 02a Sign a new contract? */
     NEW_CONTRACT("02a"),
     /** 03 Ledger: settings. */
-    LEDGER("03");
+    LEDGER("03"),
+    /** 04 Contract: how to play. */
+    TERMS("04");
 
     private final String frame;
 

@@ -64,7 +64,7 @@ final class MomentScreenScene implements SceneView {
                 .ifPresent(
                         scene -> {
                             context.stepBackFromMonitor();
-                            context.open(scene);
+                            context.replace(scene);
                         });
     }
 }

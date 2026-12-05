@@ -13,7 +13,9 @@ public enum SceneId {
     /** 04 Contract: how to play. */
     TERMS("04"),
     /** 05 Charm idol. */
-    IDOL("05");
+    IDOL("05"),
+    /** 06 Door: quit? */
+    DOOR("06");
 
     private final String frame;
 

@@ -15,34 +15,22 @@ public final class FoundationGame extends Game {
     private final boolean smokeTest;
     private final boolean diagnostics;
     private final String version;
-    private final boolean thaiPreview;
     private final UiStrings strings = new UiStrings();
     private final OwnedResources resources = new OwnedResources();
     private boolean smokeFrameRendered;
     private long lastSample;
 
     public FoundationGame(
-            GameDesignCatalog catalog,
-            boolean smokeTest,
-            boolean diagnostics,
-            String version,
-            boolean thaiPreview) {
+            GameDesignCatalog catalog, boolean smokeTest, boolean diagnostics, String version) {
         this.catalog = Objects.requireNonNull(catalog, "catalog");
         this.smokeTest = smokeTest;
         this.diagnostics = diagnostics;
         this.version = Objects.requireNonNull(version, "version");
-        this.thaiPreview = thaiPreview;
     }
 
     @Override
     public void create() {
         try {
-            if (thaiPreview) {
-                var preview = new ThaiFontPreview();
-                resources.add(preview::dispose);
-                setScreen(preview);
-                return;
-            }
             var skin = FoundationSkin.create(List.of(Plate.values()));
             resources.add(skin::dispose);
             var screen = new GameScreen(skin, strings, catalog, version);

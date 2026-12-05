@@ -72,8 +72,7 @@ public final class DesktopLauncher {
             boolean smokeTest = options == LauncherOptions.SMOKE_TEST;
             boolean diagnostics = options == LauncherOptions.DIAGNOSTICS || settings.diagnostics();
             var game =
-                    new FoundationGame(
-                            new GameDesignCatalog(), smokeTest, diagnostics, version(), false);
+                    new FoundationGame(new GameDesignCatalog(), smokeTest, diagnostics, version());
             try {
                 new Lwjgl3Application(game, windowConfiguration(settings, smokeTest));
                 if (smokeTest) {

@@ -1,12 +1,17 @@
 package game.bullbear.presentation.screen;
 
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField.TextFieldStyle;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import game.bullbear.presentation.scene.Box;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.FoundationSkin;
@@ -14,6 +19,7 @@ import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.theme.Plate;
 import game.bullbear.presentation.ui.Outline;
 import game.bullbear.presentation.ui.TrackedLabel;
+import java.util.function.Consumer;
 
 /** The CRT on the desk: its screen area, its glass and the way back to the desk. */
 final class Terminal {
@@ -135,5 +141,42 @@ final class Terminal {
 
     static TrackedLabel amber(SceneContext context, String text, float size, int rgba) {
         return context.ui().text(text, FontFamily.TERMINAL, size, rgba);
+    }
+
+    /** A terminal text field for a Coin amount: digits only, placeholder [Coin]. */
+    static TextField field(
+            SceneContext context, String initial, int maxDigits, Consumer<String> changed) {
+        var skin = context.ui().skin();
+        var style = new TextFieldStyle();
+        style.font = skin.get(FoundationSkin.INPUT_FONT, BitmapFont.class);
+        style.fontColor = new Color(PixelTheme.AMBER);
+        style.messageFont = style.font;
+        style.messageFontColor = new Color(PixelTheme.AMBER_DIM);
+        style.background =
+                inset(box(context, PixelTheme.BAR, PixelTheme.AMBER_DIM, 1, Outline.Style.SOLID));
+        style.focusedBackground =
+                inset(box(context, PixelTheme.BAR, PixelTheme.AMBER, 2, Outline.Style.SOLID));
+        style.cursor = context.ui().fill(PixelTheme.AMBER);
+        style.cursor.setMinWidth(2);
+        style.selection = context.ui().fill(PixelTheme.AMBER_DARK);
+        var field = new TextField(initial, style);
+        field.setMessageText(context.strings().get("value.coin"));
+        field.setTextFieldFilter((text, character) -> character >= '0' && character <= '9');
+        field.setMaxLength(maxDigits);
+        field.addListener(
+                new ChangeListener() {
+                    @Override
+                    public void changed(ChangeEvent event, Actor actor) {
+                        changed.accept(field.getText());
+                    }
+                });
+        context.control(field, () -> field.getStage().setKeyboardFocus(field), on -> {});
+        return field;
+    }
+
+    private static Outline inset(Outline outline) {
+        outline.setLeftWidth(10);
+        outline.setRightWidth(10);
+        return outline;
     }
 }

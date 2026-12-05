@@ -26,13 +26,14 @@ final class DeskScene implements SceneView {
     public void build(Group root, SceneContext context) {
         var ui = context.ui();
         var strings = context.strings();
-        root.addActor(context.plate(Plate.DESK));
+        var session = context.session();
+        root.addActor(context.plate(session.hasSave() ? Plate.DESK : Plate.DESK_EMPTY));
         title(root, ui, strings.get("title"), strings.get("subtitle"));
 
         var hover = new HoverState();
         var lit = ui.skin().get(Plate.DESK_LIT.key(), Texture.class);
         var caption = new Caption[1];
-        String idle = strings.get("desk.voice.back");
+        String idle = strings.get(session.hasSave() ? "desk.voice.back" : "desk.voice.first");
 
         for (DeskObject object : DeskLayout.OBJECTS) {
             var glow = new LitRegion(lit, object.box());
@@ -61,7 +62,7 @@ final class DeskScene implements SceneView {
                     });
             root.addActor(tag);
         }
-        for (var idol : DeskLayout.idols(DeskLayout.SHOWN_IDOLS)) {
+        for (var idol : DeskLayout.idols(session.idols())) {
             var glow = new LitRegion(lit, idol.box());
             root.addActor(glow);
             var tag =

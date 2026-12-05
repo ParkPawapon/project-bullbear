@@ -48,7 +48,9 @@ public enum SceneId {
     /** 15 Stage review: after round 3. */
     STAGE_REVIEW("15"),
     /** 16 Stage cleared: on the monitor. */
-    CLEARED("16");
+    CLEARED("16"),
+    /** 16a Stage cleared: the desk. */
+    CLEARED_DESK("16a");
 
     private final String frame;
     private final Route app;

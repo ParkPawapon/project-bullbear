@@ -21,6 +21,12 @@ import game.bullbear.presentation.ui.Ui;
 final class DeskScene implements SceneView {
     private static final float TITLE_RIGHT = 56;
     private static final float TITLE_TOP = 52;
+    private static final float TITLE_SIZE = 76;
+
+    /** The subtitle's line box: 15-unit type at the normal 1.2 line height, 10 below the title. */
+    private static final float SUBTITLE_TOP = TITLE_TOP + TITLE_SIZE + 10;
+
+    private static final float SUBTITLE_LINE = 18;
 
     @Override
     public void build(Group root, SceneContext context) {
@@ -150,25 +156,31 @@ final class DeskScene implements SceneView {
         }
     }
 
+    /** The stage y that centres a box of {@code height} on a design line box. */
+    static float centredOn(float designTop, float lineBox, float height) {
+        return PixelTheme.CANVAS_HEIGHT - designTop - lineBox / 2 - height / 2;
+    }
+
     private static float designToStage(float top, float height) {
         return PixelTheme.CANVAS_HEIGHT - top - height;
     }
 
     private static void title(Group root, Ui ui, String title, String subtitle) {
         TrackedLabel heading =
-                ui.text(title, FontFamily.ENGRAVED, 76, PixelTheme.TITLE, 12)
+                ui.text(title, FontFamily.ENGRAVED, TITLE_SIZE, PixelTheme.TITLE, 12)
                         .shadow(new Color(PixelTheme.BLACK), 4, -4);
         heading.setTouchable(Touchable.disabled);
+        // The design sets the title in a 76-unit line box; centre the font's own box on it.
         heading.setPosition(
                 PixelTheme.CANVAS_WIDTH - TITLE_RIGHT - heading.getWidth(),
-                designToStage(TITLE_TOP, heading.getHeight()));
+                centredOn(TITLE_TOP, TITLE_SIZE, heading.getHeight()));
         root.addActor(heading);
 
         TrackedLabel line = ui.text(subtitle, FontFamily.TYPEWRITER, 15, PixelTheme.SUBTITLE, 4);
         line.setTouchable(Touchable.disabled);
         line.setPosition(
                 PixelTheme.CANVAS_WIDTH - TITLE_RIGHT - line.getWidth(),
-                heading.getY() - 18 - line.getHeight());
+                centredOn(SUBTITLE_TOP, SUBTITLE_LINE, line.getHeight()));
         root.addActor(line);
     }
 }

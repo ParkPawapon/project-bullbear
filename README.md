@@ -98,7 +98,7 @@ See the [contribution policy](CONTRIBUTING.md) for branch codes and reviews and 
 
 Run `clean check` for JUnit, Spotless, module boundaries, JaCoCo coverage and SpotBugs. Run `:desktop:cyclonedxDirectBom` to generate the desktop runtime SBOM. Run `:desktop:archiveAppImage` to build a native candidate with Java bundled. Run from the target operating system and JVM architecture.
 
-Use `--args=--thai-preview` to show the existing technical Thai text preview. Use `--args=--diagnostics` to print logical and framebuffer dimensions and sampled frame timing. The game is English only.
+Use `--args=--diagnostics` to print logical and framebuffer dimensions and sampled frame timing. The game is English only.
 
 See the [engineering runbook](docs/engineering/phase-01.1-runbook.md) for local settings, crash reports, release candidates, and dependency maintenance. [Verification evidence](docs/engineering/phase-01.1-evidence.md)
 

@@ -2,6 +2,7 @@ package game.bullbear.presentation.screen;
 
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
 
@@ -54,6 +55,6 @@ final class DoorScene implements SceneView {
     }
 
     static void leave(SceneContext context) {
-        context.exit();
+        context.open(SceneId.LEFT_ROOM);
     }
 }

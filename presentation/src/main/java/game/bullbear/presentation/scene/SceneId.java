@@ -15,7 +15,9 @@ public enum SceneId {
     /** 05 Charm idol. */
     IDOL("05"),
     /** 06 Door: quit? */
-    DOOR("06");
+    DOOR("06"),
+    /** 06a Left the room. */
+    LEFT_ROOM("06a");
 
     private final String frame;
 

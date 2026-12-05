@@ -58,7 +58,9 @@ public enum SceneId {
     /** 18 Victory: on the monitor. */
     VICTORY("18"),
     /** 18a Victory: the desk. */
-    PAID_DESK("18a");
+    PAID_DESK("18a"),
+    /** 19 Endless round: keep going after victory. */
+    ENDLESS("19");
 
     private final String frame;
     private final Route app;

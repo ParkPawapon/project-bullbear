@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import game.bullbear.domain.charm.CharmCategory;
 import game.bullbear.presentation.navigation.Route;
+import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.scene.ShopShelf;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
@@ -14,6 +15,13 @@ import java.util.Locale;
 final class ShopScene implements SceneView {
     static final int CHARM_SPACES = 4;
 
+    private final boolean bought;
+
+    /** {@code bought}: the shop after a purchase (14a), whose voice says the slot stays empty. */
+    ShopScene(boolean bought) {
+        this.bought = bought;
+    }
+
     private static final float SLOT_HEIGHT = 226;
     private static final float SLOT_WIDTH = (Terminal.SCREEN.width() - 20 - 4 - 24 - 24) / 4;
 
@@ -23,7 +31,11 @@ final class ShopScene implements SceneView {
         var shelf = context.session().shelf();
         var window =
                 RoundChrome.open(
-                        root, context, strings.get("shop.window"), Route.SHOP, "shop.voice");
+                        root,
+                        context,
+                        strings.get("shop.window"),
+                        Route.SHOP,
+                        bought ? "shop.voice.bought" : "shop.voice");
         var body = window.body();
         body.pad(8, 12, 8, 12);
         body.add(Terminal.amber(context, strings.get("shop.line"), 19, PixelTheme.AMBER_DIM))
@@ -87,7 +99,7 @@ final class ShopScene implements SceneView {
         card.add(Terminal.amber(context, strings.get("shop.price"), 19, PixelTheme.AMBER)).row();
         var buy = Terminal.button(context, strings.get("shop.buy"), true);
         card.add(buy).growX().height(44).padBottom(0);
-        Terminal.wire(context, buy, () -> {});
+        Terminal.wire(context, buy, () -> buy(context, slot));
         return card;
     }
 
@@ -110,5 +122,12 @@ final class ShopScene implements SceneView {
         note.setAlignment(com.badlogic.gdx.utils.Align.center);
         card.add(note).width(SLOT_WIDTH - 16);
         return card;
+    }
+
+    /** Empties the slot and shows the shop after a purchase, in place of the shop before it. */
+    static void buy(SceneContext context, int slot) {
+        if (context.session().shelf().buy(slot)) {
+            context.replace(SceneId.SHOP_BOUGHT);
+        }
     }
 }

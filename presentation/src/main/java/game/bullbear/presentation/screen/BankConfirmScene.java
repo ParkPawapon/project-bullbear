@@ -19,7 +19,7 @@ final class BankConfirmScene implements SceneView {
                 strings.get("bank.confirm.cancel"),
                 context::back,
                 strings.get("bank.confirm.bank"),
-                () -> SceneId.forName("BANK_DONE").ifPresentOrElse(context::open, context::back));
+                () -> context.replaceWithin(SceneId.BANK_DONE));
     }
 
     /** Names the amount typed, or the placeholder when none was. */

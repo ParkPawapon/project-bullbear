@@ -20,7 +20,7 @@ final class RoundChrome {
     static final List<Route> APPS = List.of(Route.NEWS, Route.STOCKS, Route.BANK, Route.SHOP);
 
     /** The app window's body, where a scene lays out its content, and the scene's caption. */
-    record Window(Table body, Caption caption) {}
+    record Window(Group screen, Table body, Caption caption) {}
 
     private RoundChrome() {}
 
@@ -77,7 +77,7 @@ final class RoundChrome {
                     context.flowHome();
                 });
         var caption = context.caption(root, strings.get(voice));
-        return new Window(body, caption);
+        return new Window(screen, body, caption);
     }
 
     private static Table status(SceneContext context, String roundLabel) {

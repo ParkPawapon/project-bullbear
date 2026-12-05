@@ -177,7 +177,9 @@ final class MonitorScene implements SceneView {
             context.open(SceneId.NEW_CONTRACT);
             return;
         }
-        session.startRun();
-        context.open(SceneId.ROUND_START);
+        if (NEW.equals(id)) {
+            session.newContract();
+        }
+        context.restart(session.roundOpens());
     }
 }

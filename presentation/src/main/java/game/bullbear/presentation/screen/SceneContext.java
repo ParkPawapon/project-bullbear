@@ -157,6 +157,7 @@ public final class SceneContext {
     /** Makes a widget clickable and reachable by keyboard; hover reports pointer and focus. */
     public <T extends Actor> T control(T actor, Runnable press, Consumer<Boolean> hover) {
         actor.setTouchable(Touchable.enabled);
+        var focusable = new Focusable(actor, press, hover);
         actor.addListener(
                 new ClickListener() {
                     @Override
@@ -170,7 +171,7 @@ public final class SceneContext {
                         super.enter(event, x, y, pointer, fromActor);
                         if (pointer == -1
                                 && (fromActor == null || !fromActor.isDescendantOf(actor))) {
-                            hover.accept(true);
+                            focusable.pointer(true);
                         }
                     }
 
@@ -179,11 +180,11 @@ public final class SceneContext {
                             InputEvent event, float x, float y, int pointer, Actor toActor) {
                         super.exit(event, x, y, pointer, toActor);
                         if (pointer == -1 && (toActor == null || !toActor.isDescendantOf(actor))) {
-                            hover.accept(false);
+                            focusable.pointer(false);
                         }
                     }
                 });
-        focusables.add(new Focusable(actor, press, hover));
+        focusables.add(focusable);
         return actor;
     }
 

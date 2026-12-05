@@ -118,21 +118,25 @@ final class BankScene implements SceneView {
         var another = Terminal.button(context, strings.get("bank.another"), false);
         row.add(another).height(44);
         deposit.add(row).growX().padTop(8).row();
-        Terminal.wire(
-                context,
-                another,
-                () -> {
-                    context.session().typeDeposit("");
-                    context.replace(SceneId.BANK);
-                });
+        Terminal.wire(context, another, () -> context.replace(SceneId.BANK));
     }
 
     /** The DEPOSIT button under the warning; it asks before banking. */
     static void depositButton(SceneContext context, Table deposit) {
         var button = Terminal.button(context, context.strings().get("bank.deposit.button"), true);
         deposit.add(button).height(44).left().fill(false, false).padTop(8).row();
+        var feedback = Terminal.amber(context, "", 18, PixelTheme.AMBER_DIM);
+        deposit.add(feedback).left().row();
         Terminal.wire(
-                context, button, () -> SceneId.forName("BANK_CONFIRM").ifPresent(context::open));
+                context,
+                button,
+                () -> {
+                    if (context.session().hasDepositDraft()) {
+                        context.open(SceneId.BANK_CONFIRM);
+                    } else {
+                        feedback.setText(context.strings().get("bank.deposit.required"));
+                    }
+                });
     }
 
     private static Table leader(SceneContext context, String row) {

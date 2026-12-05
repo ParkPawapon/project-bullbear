@@ -18,8 +18,8 @@ final class NewContractScene implements SceneView {
                 context::back,
                 strings.get("contract.new.sign"),
                 () -> {
-                    context.session().startRun();
-                    context.open(SceneId.ROUND_START);
+                    context.session().newContract();
+                    context.restart(SceneId.ROUND_START);
                 });
     }
 }

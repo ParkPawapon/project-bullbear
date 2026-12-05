@@ -93,6 +93,40 @@ final class Terminal {
         return actor;
     }
 
+    /** A bracketed terminal button: filled for the main action, outlined otherwise. */
+    static Table button(SceneContext context, String text, boolean primary) {
+        var button = new Table();
+        button.pad(0, 16, 0, 16);
+        var label =
+                amber(
+                        context,
+                        "[ " + text + " ]",
+                        24,
+                        primary ? PixelTheme.SCREEN : PixelTheme.AMBER);
+        button.add(label);
+        button.setBackground(
+                primary
+                        ? box(context, PixelTheme.AMBER, PixelTheme.AMBER, 0, Outline.Style.NONE)
+                        : box(context, 0, PixelTheme.AMBER_DIM, 2, Outline.Style.SOLID));
+        return button;
+    }
+
+    /** Makes a terminal button press and light: the outline brightens under the pointer. */
+    static void wire(SceneContext context, Table button, Runnable press) {
+        var resting = button.getBackground();
+        boolean primary = resting instanceof Outline outline && outline.filled();
+        var lit =
+                primary
+                        ? box(
+                                context,
+                                PixelTheme.AMBER_BRIGHT,
+                                PixelTheme.AMBER_BRIGHT,
+                                0,
+                                Outline.Style.NONE)
+                        : box(context, 0, PixelTheme.AMBER, 2, Outline.Style.SOLID);
+        context.control(button, press, on -> button.setBackground(on ? lit : resting));
+    }
+
     static Outline box(
             SceneContext context, int fill, int stroke, float width, Outline.Style style) {
         return new Outline(

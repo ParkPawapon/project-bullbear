@@ -60,6 +60,7 @@ public final class GameScreen extends ScreenAdapter {
 
     private void register() {
         scenes.put(SceneId.DESK, new DeskScene());
+        scenes.put(SceneId.MONITOR, new MonitorScene());
         for (SceneId scene : SceneId.values()) {
             if (!scenes.containsKey(scene)) {
                 throw new IllegalStateException("No view for scene " + scene);
@@ -81,6 +82,8 @@ public final class GameScreen extends ScreenAdapter {
         stage.setKeyboardFocus(null);
         stage.setScrollFocus(null);
         layer.clearChildren();
+        layer.clearActions();
+        layer.getColor().a = 1;
         layer.setSize(PixelTheme.CANVAS_WIDTH, PixelTheme.CANVAS_HEIGHT);
         focus = -1;
         context.resetFocus();

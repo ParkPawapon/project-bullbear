@@ -44,7 +44,9 @@ public enum SceneId {
     /** 14 Shop: shop.exe. */
     SHOP("14", Route.SHOP),
     /** 14a Shop: bought. */
-    SHOP_BOUGHT("14a");
+    SHOP_BOUGHT("14a"),
+    /** 15 Stage review: after round 3. */
+    STAGE_REVIEW("15");
 
     private final String frame;
     private final Route app;

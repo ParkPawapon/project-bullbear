@@ -43,7 +43,13 @@ PLATES = {
     "desk-lit": {"camera": "desk", "charms": 2, "glow": "all"},
     "monitor-c0": {"camera": "monitor", "charms": 0},
     "monitor-c2": {"camera": "monitor", "charms": 2},
-    "desk-cleared": {"camera": "desk", "charms": 2, "stamp": "cleared"},
+    "desk-cleared": {
+        "camera": "desk",
+        "charms": 2,
+        "stamp": "cleared",
+        "screenTitle": "STAGE n",
+        "screenSub": "CLEARED_",
+    },
     "desk-void": {
         "camera": "desk",
         "charms": 2,
@@ -51,12 +57,17 @@ PLATES = {
         "torn": True,
         "idolsDown": True,
         "bulb": "out",
-        "screenTitle": "NO CARRIER",
-        "screenSub": "",
+        "screenTitle": "",
+        "screenSub": "NO CARRIER",
     },
-    "desk-paid": {"camera": "desk", "charms": 2, "stamp": "paid", "bulb": "bright"},
-    "monitor-out": {"camera": "monitor", "charms": 2, "idolsDown": True, "bulb": "out"},
-    "monitor-bright": {"camera": "monitor", "charms": 2, "bulb": "bright"},
+    "desk-paid": {
+        "camera": "desk",
+        "charms": 2,
+        "stamp": "paid",
+        "bulb": "bright",
+        "screenTitle": "PAID",
+        "screenSub": "IN FULL_",
+    },
 }
 
 # Overlay parts of the design: name -> (source, width, height). Rendered at 2x on transparency.

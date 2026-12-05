@@ -86,6 +86,34 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.CLEARED, new MomentScreenScene(StageMoment.CLEARED));
         scenes.put(SceneId.GAME_OVER, new MomentScreenScene(StageMoment.VOID));
         scenes.put(
+                SceneId.VOID_DESK,
+                new MomentDeskScene(
+                        StageMoment.VOID,
+                        Plate.DESK_VOID,
+                        440,
+                        List.of(
+                                new MomentDeskScene.Choice(
+                                        "moment.replay",
+                                        PixelTheme.INK_HEAVY,
+                                        0,
+                                        context -> context.open(SceneId.GAME_OVER)),
+                                new MomentDeskScene.Choice(
+                                        "moment.void.leave",
+                                        PixelTheme.INK_HEAVY,
+                                        0,
+                                        context -> {
+                                            context.session().newContract();
+                                            context.flowHome();
+                                        }),
+                                new MomentDeskScene.Choice(
+                                        "moment.void.sign",
+                                        PixelTheme.SEAL,
+                                        -1.5f,
+                                        context -> {
+                                            context.session().newContract();
+                                            context.restart(SceneId.ROUND_START);
+                                        }))));
+        scenes.put(
                 SceneId.CLEARED_DESK,
                 new MomentDeskScene(
                         StageMoment.CLEARED,

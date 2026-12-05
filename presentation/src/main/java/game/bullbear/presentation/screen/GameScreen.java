@@ -17,8 +17,10 @@ import game.bullbear.presentation.scene.SceneFlow;
 import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.scene.StageMoment;
 import game.bullbear.presentation.theme.PixelTheme;
+import game.bullbear.presentation.theme.Plate;
 import game.bullbear.presentation.ui.Ui;
 import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 
 /** The one screen: a fixed 1280 × 720 stage that shows the current scene. */
@@ -82,6 +84,26 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.SHOP_BOUGHT, new ShopScene(true));
         scenes.put(SceneId.STAGE_REVIEW, new StageReviewScene());
         scenes.put(SceneId.CLEARED, new MomentScreenScene(StageMoment.CLEARED));
+        scenes.put(
+                SceneId.CLEARED_DESK,
+                new MomentDeskScene(
+                        StageMoment.CLEARED,
+                        Plate.DESK_CLEARED,
+                        420,
+                        List.of(
+                                new MomentDeskScene.Choice(
+                                        "moment.replay",
+                                        PixelTheme.INK_HEAVY,
+                                        0,
+                                        context -> context.open(SceneId.CLEARED)),
+                                new MomentDeskScene.Choice(
+                                        "moment.cleared.next",
+                                        PixelTheme.SEAL,
+                                        -1.5f,
+                                        context -> {
+                                            context.session().nextStage();
+                                            context.restart(SceneId.ROUND_START);
+                                        }))));
         for (SceneId scene : SceneId.values()) {
             if (!scenes.containsKey(scene)) {
                 throw new IllegalStateException("No view for scene " + scene);

@@ -98,13 +98,13 @@ public final class GameScreen extends ScreenAdapter {
                                         "moment.replay",
                                         PixelTheme.INK_HEAVY,
                                         0,
-                                        context -> context.open(SceneId.VICTORY)),
+                                        context -> context.replace(SceneId.VICTORY)),
                                 new MomentDeskScene.Choice(
                                         "moment.paid.finish",
                                         PixelTheme.INK_HEAVY,
                                         0,
                                         context -> {
-                                            context.session().newContract();
+                                            context.session().finishPreview();
                                             context.flowHome();
                                         }),
                                 new MomentDeskScene.Choice(
@@ -126,13 +126,13 @@ public final class GameScreen extends ScreenAdapter {
                                         "moment.replay",
                                         PixelTheme.INK_HEAVY,
                                         0,
-                                        context -> context.open(SceneId.GAME_OVER)),
+                                        context -> context.replace(SceneId.GAME_OVER)),
                                 new MomentDeskScene.Choice(
                                         "moment.void.leave",
                                         PixelTheme.INK_HEAVY,
                                         0,
                                         context -> {
-                                            context.session().newContract();
+                                            context.session().finishPreview();
                                             context.flowHome();
                                         }),
                                 new MomentDeskScene.Choice(
@@ -154,7 +154,7 @@ public final class GameScreen extends ScreenAdapter {
                                         "moment.replay",
                                         PixelTheme.INK_HEAVY,
                                         0,
-                                        context -> context.open(SceneId.CLEARED)),
+                                        context -> context.replace(SceneId.CLEARED)),
                                 new MomentDeskScene.Choice(
                                         "moment.cleared.next",
                                         PixelTheme.SEAL,
@@ -243,13 +243,13 @@ public final class GameScreen extends ScreenAdapter {
             return;
         }
         if (focus >= 0 && focus < targets.size()) {
-            targets.get(focus).hover().accept(false);
+            targets.get(focus).keyboard(false);
         }
         focus =
                 focus < 0
                         ? (step > 0 ? 0 : targets.size() - 1)
                         : Math.floorMod(focus + step, targets.size());
-        targets.get(focus).hover().accept(true);
+        targets.get(focus).keyboard(true);
     }
 
     /** Presses the focused control, as Enter or Space does. */

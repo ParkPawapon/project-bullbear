@@ -5,7 +5,9 @@ public enum SceneId {
     /** 01 The desk: home. */
     DESK("01"),
     /** 02 At the monitor: the terminal's title screen. */
-    MONITOR("02");
+    MONITOR("02"),
+    /** 02a Sign a new contract? */
+    NEW_CONTRACT("02a");
 
     private final String frame;
 

@@ -61,6 +61,7 @@ public final class GameScreen extends ScreenAdapter {
     private void register() {
         scenes.put(SceneId.DESK, new DeskScene());
         scenes.put(SceneId.MONITOR, new MonitorScene());
+        scenes.put(SceneId.NEW_CONTRACT, new NewContractScene());
         for (SceneId scene : SceneId.values()) {
             if (!scenes.containsKey(scene)) {
                 throw new IllegalStateException("No view for scene " + scene);

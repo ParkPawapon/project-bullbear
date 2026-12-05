@@ -62,7 +62,7 @@ final class ResultScene implements SceneView {
                 .row();
         var perStock = column(context, strings.get("result.stocks"));
         List<StockId> bought = context.session().stake().chosen(context.catalog().stockIds());
-        for (StockId stock : bought.isEmpty() ? ConfirmScene.SAMPLE : bought) {
+        for (StockId stock : bought) {
             perStock.add(
                             RoundChrome.leader(
                                     context,
@@ -100,14 +100,14 @@ final class ResultScene implements SceneView {
         RoundStartScene.open(context, bank, SceneId.forApp(Route.BANK));
         RoundStartScene.open(context, shop, SceneId.forApp(Route.SHOP));
         if (finalRound) {
-            Terminal.wire(context, next, () -> context.open(SceneId.STAGE_REVIEW));
+            Terminal.wire(context, next, () -> context.replace(SceneId.STAGE_REVIEW));
         } else {
             Terminal.wire(
                     context,
                     next,
                     () -> {
                         context.session().nextRound();
-                        context.open(context.session().roundOpens());
+                        context.restart(context.session().roundOpens());
                     });
         }
     }

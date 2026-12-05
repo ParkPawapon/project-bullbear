@@ -26,6 +26,12 @@ class LauncherOptionsTest {
                 LauncherOptions.SMOKE_TEST, LauncherOptions.parse(new String[] {"--smoke-test"}));
     }
 
+    @ParameterizedTest
+    @CsvSource({"--thai-preview, THAI_PREVIEW", "--version, VERSION", "--diagnostics, DIAGNOSTICS"})
+    void supportsThePublishedDesktopOptions(String option, LauncherOptions expected) {
+        assertEquals(expected, LauncherOptions.parse(new String[] {option}));
+    }
+
     @Test
     void reportsAnUnsupportedArgument() {
         var failure =

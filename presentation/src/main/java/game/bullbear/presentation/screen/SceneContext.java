@@ -11,6 +11,7 @@ import game.bullbear.presentation.UiStrings;
 import game.bullbear.presentation.scene.Box;
 import game.bullbear.presentation.scene.SceneFlow;
 import game.bullbear.presentation.scene.SceneId;
+import game.bullbear.presentation.scene.UiSession;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.theme.Plate;
 import game.bullbear.presentation.ui.Caption;
@@ -31,6 +32,7 @@ public final class SceneContext {
     private final Runnable back;
     private final Runnable exit;
     private final List<Focusable> focusables = new ArrayList<>();
+    private final UiSession session = new UiSession();
 
     SceneContext(
             Ui ui,
@@ -57,6 +59,10 @@ public final class SceneContext {
 
     public UiStrings strings() {
         return strings;
+    }
+
+    public UiSession session() {
+        return session;
     }
 
     public SceneFlow flow() {

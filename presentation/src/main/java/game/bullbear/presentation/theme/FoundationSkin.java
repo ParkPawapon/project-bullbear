@@ -14,6 +14,11 @@ public final class FoundationSkin {
     public static final String PIXEL = "pixel";
     private static final String FONTS = "assets/fonts/";
 
+    /** The terminal font at the size the design's input fields use. */
+    public static final String INPUT_FONT = "vt323-input";
+
+    public static final float INPUT_SIZE = 21;
+
     private FoundationSkin() {}
 
     public static Skin create(List<Plate> plates) {
@@ -40,6 +45,16 @@ public final class FoundationSkin {
                             .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
                 }
             }
+            // Text fields draw at their font's own scale, so they get a copy fixed at 21 units.
+            var input =
+                    new BitmapFont(
+                            Gdx.files.classpath(FONTS + FontFamily.TERMINAL.fontName(24) + ".fnt"));
+            skin.add(INPUT_FONT, input);
+            input.setUseIntegerPositions(false);
+            input.getData().setScale(FontFamily.TERMINAL.scaleFor(INPUT_SIZE));
+            input.getRegion()
+                    .getTexture()
+                    .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             for (Plate plate : plates) {
                 var texture = new Texture(Gdx.files.classpath(plate.path()));
                 texture.setFilter(plate.filter(), plate.filter());

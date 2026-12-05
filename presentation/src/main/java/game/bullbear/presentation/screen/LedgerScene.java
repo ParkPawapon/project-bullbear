@@ -19,7 +19,7 @@ final class LedgerScene implements SceneView {
     @Override
     public void build(Group root, SceneContext context) {
         var strings = context.strings();
-        DeskScene.draw(root, context, strings.get("ledger.voice"));
+        var room = DeskScene.draw(root, context, strings.get("ledger.voice"));
         Paper.dim(root, context, PixelTheme.DIM);
 
         var book = new Table();
@@ -28,7 +28,19 @@ final class LedgerScene implements SceneView {
                         context, PixelTheme.COVER, PixelTheme.COVER_EDGE, 2, Outline.Style.SOLID));
         book.pad(16);
         book.add(left(context)).width(PAGE_WIDTH).height(BOOK_HEIGHT - 32);
-        book.add(right(context)).width(PAGE_WIDTH).height(BOOK_HEIGHT - 32);
+        book.add(
+                        right(
+                                context,
+                                () -> {
+                                    var plate =
+                                            context.session().hasSave()
+                                                    ? game.bullbear.presentation.theme.Plate.DESK
+                                                    : game.bullbear.presentation.theme.Plate
+                                                            .DESK_EMPTY;
+                                    room.setDrawable(context.plate(plate).getDrawable());
+                                }))
+                .width(PAGE_WIDTH)
+                .height(BOOK_HEIGHT - 32);
         book.setSize(BOOK_WIDTH, BOOK_HEIGHT);
         Paper.place(root, context, book, 0, 10);
         spine(root, context, book);
@@ -82,7 +94,7 @@ final class LedgerScene implements SceneView {
                 context, settings.volume(), settings.volumeEnabled(), settings::setVolume);
     }
 
-    private static Table right(SceneContext context) {
+    private static Table right(SceneContext context, Runnable refreshRoom) {
         var strings = context.strings();
         var settings = context.session().settings();
         var page = page(context, strings.get("ledger.room"), strings.get("ledger.room.note"));
@@ -109,7 +121,13 @@ final class LedgerScene implements SceneView {
                 page,
                 strings.get("ledger.lens"),
                 strings.get("ledger.lens.note"),
-                Paper.select(context, () -> settings.lens().label(), settings::nextLens),
+                Paper.select(
+                        context,
+                        () -> settings.lens().label(),
+                        () -> {
+                            settings.nextLens();
+                            refreshRoom.run();
+                        }),
                 124,
                 40,
                 true);

@@ -1,5 +1,8 @@
-# Foundation resources
+# Runtime assets
 
-The shell creates its solid-color texture at startup and uses the default Liberation Sans bitmap font from the libGDX classpath. The desktop distribution includes [third-party notices](../../../../../THIRD_PARTY_NOTICES.md).
+| Path | Origin |
+|---|---|
+| `fonts/` | BMFont descriptors and pages baked by `tools/bake_fonts.py` from VT323, Special Elite and IM Fell English SC at twice their logical size. |
+| `plates/` | Room backgrounds rendered by `tools/render_plates.py` from `tools/plates/DeskRoom.dc.html`, the room part of the project's design canvas. |
 
-Place future approved runtime assets in lowercase paths under this directory. Record their origin and license and use classpath-relative loading. Keep reference images in the design documentation.
+The skin also creates a one-pixel white texture at startup for fills. Sources, licenses and checksums are in the [third-party notices](../../../../../THIRD_PARTY_NOTICES.md). Load assets from the classpath with lowercase paths under this directory.

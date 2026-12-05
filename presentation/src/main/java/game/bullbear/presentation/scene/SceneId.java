@@ -38,7 +38,9 @@ public enum SceneId {
     /** 13 Bank: bank.exe. */
     BANK("13", Route.BANK),
     /** 13a Bank: confirm deposit. */
-    BANK_CONFIRM("13a");
+    BANK_CONFIRM("13a"),
+    /** 13b Bank: deposited. */
+    BANK_DONE("13b");
 
     private final String frame;
     private final Route app;

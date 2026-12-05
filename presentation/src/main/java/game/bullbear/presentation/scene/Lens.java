@@ -7,12 +7,20 @@ public enum Lens {
     /** The design's default: 3-unit dither cells. */
     FINE(""),
     /** Coarser 5-unit dither cells. */
-    CHUNKY("-chunky");
+    CHUNKY("-chunky", true),
+    /** The clean drawing, without the lens. */
+    OFF("-off", false);
 
     private final String suffix;
+    private final boolean dithered;
 
     Lens(String suffix) {
+        this(suffix, true);
+    }
+
+    Lens(String suffix, boolean dithered) {
         this.suffix = suffix;
+        this.dithered = dithered;
     }
 
     /** The suffix of this lens's plate files. */
@@ -22,7 +30,7 @@ public enum Lens {
 
     /** Whether the plates are dithered, so they scale without smoothing. */
     public boolean dithered() {
-        return true;
+        return dithered;
     }
 
     /** The name the ledger shows. */

@@ -8,6 +8,7 @@ import game.bullbear.presentation.UiStrings;
 import game.bullbear.presentation.scene.DeskLayout;
 import game.bullbear.presentation.scene.DeskLayout.DeskObject;
 import game.bullbear.presentation.scene.HoverState;
+import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.theme.Plate;
@@ -27,17 +28,21 @@ final class DeskScene implements SceneView {
         var ui = context.ui();
         var strings = context.strings();
         var session = context.session();
-        root.addActor(context.plate(session.hasSave() ? Plate.DESK : Plate.DESK_EMPTY));
-        title(root, ui, strings.get("title"), strings.get("subtitle"));
+        var plate = context.plate(session.hasSave() ? Plate.DESK : Plate.DESK_EMPTY);
+        root.addActor(plate);
+        var overlay = new Group();
+        overlay.setSize(PixelTheme.CANVAS_WIDTH, PixelTheme.CANVAS_HEIGHT);
+        title(overlay, ui, strings.get("title"), strings.get("subtitle"));
 
         var hover = new HoverState();
         var lit = ui.skin().get(Plate.DESK_LIT.key(), Texture.class);
         var caption = new Caption[1];
+        var monitorPress = new Runnable[1];
         String idle = strings.get(session.hasSave() ? "desk.voice.back" : "desk.voice.first");
 
         for (DeskObject object : DeskLayout.OBJECTS) {
             var glow = new LitRegion(lit, object.box());
-            root.addActor(glow);
+            overlay.addActor(glow);
             var tag =
                     new PaperTag(
                             ui,
@@ -49,10 +54,16 @@ final class DeskScene implements SceneView {
             var at = object.box().offset(object.tagX(), object.tagY());
             tag.setPosition(at.x(), designToStage(at.y(), tag.getHeight()));
             context.hotspot(
-                    root,
+                    overlay,
                     object.box(),
                     object.key(),
-                    () -> press(context, object),
+                    () -> {
+                        if (object == DeskLayout.MONITOR) {
+                            monitorPress[0].run();
+                        } else {
+                            press(context, object);
+                        }
+                    },
                     on -> {
                         if (on ? hover.enter(object.key()) : hover.exit(object.key())) {
                             glow.setLit(on);
@@ -60,11 +71,11 @@ final class DeskScene implements SceneView {
                             caption[0].setLine(line(strings, hover, idle));
                         }
                     });
-            root.addActor(tag);
+            overlay.addActor(tag);
         }
         for (var idol : DeskLayout.idols(session.idols())) {
             var glow = new LitRegion(lit, idol.box());
-            root.addActor(glow);
+            overlay.addActor(glow);
             var tag =
                     new PaperTag(
                             ui,
@@ -80,7 +91,7 @@ final class DeskScene implements SceneView {
                     idol.box().stageY() + idol.box().height() + 58 - tag.getHeight());
             tag.setVisible(false);
             context.hotspot(
-                    root,
+                    overlay,
                     idol.box(),
                     idol.key(),
                     () -> {},
@@ -91,16 +102,27 @@ final class DeskScene implements SceneView {
                             caption[0].setLine(line(strings, hover, idle));
                         }
                     });
-            root.addActor(tag);
+            overlay.addActor(tag);
         }
 
         var version =
                 ui.text("v" + context.version(), FontFamily.TYPEWRITER, 11, PixelTheme.VERSION, 2);
         version.setTouchable(Touchable.disabled);
         version.setPosition(DeskLayout.VERSION_LEFT, DeskLayout.VERSION_BOTTOM);
-        root.addActor(version);
+        overlay.addActor(version);
 
+        root.addActor(overlay);
         caption[0] = context.caption(root, idle);
+        if (context.takeStepBack()) {
+            caption[0].setLine(strings.get("desk.voice.pull"));
+            Camera.pullOut(plate, overlay, () -> caption[0].setLine(idle));
+        }
+        monitorPress[0] =
+                () -> {
+                    root.setTouchable(Touchable.disabled);
+                    caption[0].setLine(strings.get("desk.voice.push"));
+                    Camera.pushIn(plate, overlay, () -> context.open(SceneId.MONITOR));
+                };
     }
 
     /** The voice names the lit object, or greets the player when nothing is lit. */

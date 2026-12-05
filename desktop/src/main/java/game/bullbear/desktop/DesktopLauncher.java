@@ -11,7 +11,7 @@ import java.util.Locale;
 
 public final class DesktopLauncher {
     private static final String USAGE =
-            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics | --thai-preview]";
+            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics]";
 
     private DesktopLauncher() {}
 
@@ -29,7 +29,6 @@ public final class DesktopLauncher {
             System.out.println(USAGE);
             System.out.println("  --smoke-test  Render a real frame and exit.");
             System.out.println("  --diagnostics Print frame and display diagnostics.");
-            System.out.println("  --thai-preview Show the technical Thai shaping preview.");
             return;
         }
         if (options == LauncherOptions.VERSION) {
@@ -72,17 +71,11 @@ public final class DesktopLauncher {
             }
             boolean smokeTest = options == LauncherOptions.SMOKE_TEST;
             boolean diagnostics = options == LauncherOptions.DIAGNOSTICS || settings.diagnostics();
-            boolean thaiPreview = options == LauncherOptions.THAI_PREVIEW;
             var game =
                     new FoundationGame(
-                            new GameDesignCatalog(),
-                            smokeTest,
-                            diagnostics,
-                            version(),
-                            thaiPreview);
+                            new GameDesignCatalog(), smokeTest, diagnostics, version(), false);
             try {
-                new Lwjgl3Application(
-                        game, windowConfiguration(settings, smokeTest || thaiPreview));
+                new Lwjgl3Application(game, windowConfiguration(settings, smokeTest));
                 if (smokeTest) {
                     if (!game.smokeFrameRendered()) {
                         throw new IllegalStateException(

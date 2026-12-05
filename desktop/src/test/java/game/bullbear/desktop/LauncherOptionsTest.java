@@ -27,7 +27,7 @@ class LauncherOptionsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"--thai-preview, THAI_PREVIEW", "--version, VERSION", "--diagnostics, DIAGNOSTICS"})
+    @CsvSource({"--version, VERSION", "--diagnostics, DIAGNOSTICS"})
     void supportsThePublishedDesktopOptions(String option, LauncherOptions expected) {
         assertEquals(expected, LauncherOptions.parse(new String[] {option}));
     }

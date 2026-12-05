@@ -5,7 +5,12 @@ package game.bullbear.presentation.scene;
  * outcome: there is no save file, so every launch starts as a first visit.
  */
 public final class UiSession {
+    private final LedgerSettings settings = new LedgerSettings();
     private boolean runStarted;
+
+    public LedgerSettings settings() {
+        return settings;
+    }
 
     /** Whether a run has been started in this launch, so the desk shows a save. */
     public boolean hasSave() {

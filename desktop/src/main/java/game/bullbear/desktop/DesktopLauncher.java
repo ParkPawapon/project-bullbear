@@ -11,7 +11,7 @@ import java.util.Locale;
 
 public final class DesktopLauncher {
     private static final String USAGE =
-            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics | --thai-preview]";
+            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics]";
 
     private DesktopLauncher() {}
 
@@ -29,7 +29,6 @@ public final class DesktopLauncher {
             System.out.println(USAGE);
             System.out.println("  --smoke-test  Render a real frame and exit.");
             System.out.println("  --diagnostics Print frame and display diagnostics.");
-            System.out.println("  --thai-preview Show the technical Thai shaping preview.");
             return;
         }
         if (options == LauncherOptions.VERSION) {
@@ -65,19 +64,17 @@ public final class DesktopLauncher {
                 log.warn("Settings unavailable or invalid. Using defaults for this session.");
             }
             if (!settings.locale().equals(Locale.ENGLISH)) {
-                log.warn("Thai labels are pending visual validation. Using the English shell.");
+                log.info("The game is English only. Ignoring the saved language.");
             }
             if (settings.audio()) {
                 log.info("Audio preference retained. This shell has no audio assets.");
             }
             boolean smokeTest = options == LauncherOptions.SMOKE_TEST;
             boolean diagnostics = options == LauncherOptions.DIAGNOSTICS || settings.diagnostics();
-            boolean thaiPreview = options == LauncherOptions.THAI_PREVIEW;
             var game =
-                    new FoundationGame(
-                            new GameDesignCatalog(), smokeTest, diagnostics, thaiPreview);
+                    new FoundationGame(new GameDesignCatalog(), smokeTest, diagnostics, version());
             try {
-                new Lwjgl3Application(game, windowConfiguration(settings, thaiPreview));
+                new Lwjgl3Application(game, windowConfiguration(settings, smokeTest));
                 if (smokeTest) {
                     if (!game.smokeFrameRendered()) {
                         throw new IllegalStateException(
@@ -109,9 +106,9 @@ public final class DesktopLauncher {
     }
 
     private static Lwjgl3ApplicationConfiguration windowConfiguration(
-            DesktopSettings settings, boolean thaiPreview) {
+            DesktopSettings settings, boolean smokeTest) {
         var config = new Lwjgl3ApplicationConfiguration();
-        config.setTitle(thaiPreview ? "Bullbear - Thai text preview" : "Bullbear - Foundation");
+        config.setTitle("Bullbear");
         config.setWindowedMode(settings.width(), settings.height());
         config.setWindowSizeLimits(DesktopSettings.MIN_WIDTH, DesktopSettings.MIN_HEIGHT, -1, -1);
         config.setHdpiMode(HdpiMode.Logical);

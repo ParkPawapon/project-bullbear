@@ -14,10 +14,7 @@ import java.util.Locale;
 
 /** 10 Confirm purchase: check the split before it is locked in. */
 final class ConfirmScene implements SceneView {
-    /** The design's example when nothing has been typed yet. */
-    static final List<StockId> SAMPLE = List.of(StockId.STABLE, StockId.VOLATILE, StockId.WILDCARD);
-
-    /** One line of the purchase: the stock and what was typed for it, or the placeholder. */
+    /** One line of the draft: the stock and its typed amount. */
     record Line(String stock, String amount) {}
 
     @Override
@@ -75,19 +72,20 @@ final class ConfirmScene implements SceneView {
         buttons.add(back).height(44).padRight(10);
         buttons.add(confirm).height(44);
         body.add(buttons).right().fill(false, false);
-        Terminal.wire(context, back, () -> context.open(SceneId.STOCKS));
-        Terminal.wire(context, confirm, () -> context.open(SceneId.REVEAL));
+        Terminal.wire(context, back, context::back);
+        Terminal.wire(
+                context,
+                confirm,
+                () -> {
+                    if (!context.session().stake().chosen(context.catalog().stockIds()).isEmpty()) {
+                        context.replace(SceneId.REVEAL);
+                    }
+                });
     }
 
     /** The stocks with an amount typed, or the design's example when none are. */
     static List<Line> lines(UiStrings strings, StakeDraft draft, List<StockId> order) {
-        var chosen = draft.chosen(order);
-        if (chosen.isEmpty()) {
-            return SAMPLE.stream()
-                    .map(stock -> new Line(name(stock), strings.get("value.coin")))
-                    .toList();
-        }
-        return chosen.stream()
+        return draft.chosen(order).stream()
                 .map(
                         stock ->
                                 new Line(

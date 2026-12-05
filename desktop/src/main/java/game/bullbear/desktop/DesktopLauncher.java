@@ -11,7 +11,7 @@ import java.util.Locale;
 
 public final class DesktopLauncher {
     private static final String USAGE =
-            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics]";
+            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics | --thai-preview]";
 
     private DesktopLauncher() {}
 
@@ -29,6 +29,7 @@ public final class DesktopLauncher {
             System.out.println(USAGE);
             System.out.println("  --smoke-test  Render a real frame and exit.");
             System.out.println("  --diagnostics Print frame and display diagnostics.");
+            System.out.println("  --thai-preview Show the technical Thai shaping preview.");
             return;
         }
         if (options == LauncherOptions.VERSION) {
@@ -71,10 +72,17 @@ public final class DesktopLauncher {
             }
             boolean smokeTest = options == LauncherOptions.SMOKE_TEST;
             boolean diagnostics = options == LauncherOptions.DIAGNOSTICS || settings.diagnostics();
+            boolean thaiPreview = options == LauncherOptions.THAI_PREVIEW;
             var game =
-                    new FoundationGame(new GameDesignCatalog(), smokeTest, diagnostics, version());
+                    new FoundationGame(
+                            new GameDesignCatalog(),
+                            smokeTest,
+                            diagnostics,
+                            version(),
+                            thaiPreview);
             try {
-                new Lwjgl3Application(game, windowConfiguration(settings, smokeTest));
+                new Lwjgl3Application(
+                        game, windowConfiguration(settings, smokeTest || thaiPreview));
                 if (smokeTest) {
                     if (!game.smokeFrameRendered()) {
                         throw new IllegalStateException(
@@ -106,11 +114,11 @@ public final class DesktopLauncher {
     }
 
     private static Lwjgl3ApplicationConfiguration windowConfiguration(
-            DesktopSettings settings, boolean smokeTest) {
+            DesktopSettings settings, boolean windowed) {
         var config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Bullbear");
-        if (smokeTest) {
-            // The smoke run stays windowed so it also works on virtual displays.
+        if (windowed) {
+            // Diagnostics previews work on windowed and virtual displays.
             config.setWindowedMode(settings.width(), settings.height());
         } else {
             config.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());

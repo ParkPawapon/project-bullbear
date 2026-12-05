@@ -13,14 +13,8 @@ class ConfirmLinesTest {
     private final List<StockId> order = List.of(StockId.values());
 
     @Test
-    void withNothingTypedTheDesignsExampleShows() {
-        var lines = ConfirmScene.lines(strings, new StakeDraft(), order);
-        assertEquals(
-                List.of(
-                        new ConfirmScene.Line("STABLE", "[Coin]"),
-                        new ConfirmScene.Line("VOLATILE", "[Coin]"),
-                        new ConfirmScene.Line("WILDCARD", "[Coin]")),
-                lines);
+    void anEmptyDraftDoesNotInventPurchases() {
+        assertEquals(List.of(), ConfirmScene.lines(strings, new StakeDraft(), order));
     }
 
     @Test

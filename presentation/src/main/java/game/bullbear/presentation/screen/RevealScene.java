@@ -87,6 +87,6 @@ final class RevealScene implements SceneView {
     }
 
     private static void seeResult(SceneContext context) {
-        context.open(SceneId.RESULT);
+        context.open(context.session().finalRound() ? SceneId.RESULT_FINAL : SceneId.RESULT);
     }
 }

@@ -36,7 +36,9 @@ public enum SceneId {
     /** 12a Round result: round 3, which closes the stage. */
     RESULT_FINAL("12a"),
     /** 13 Bank: bank.exe. */
-    BANK("13", Route.BANK);
+    BANK("13", Route.BANK),
+    /** 13a Bank: confirm deposit. */
+    BANK_CONFIRM("13a");
 
     private final String frame;
     private final Route app;

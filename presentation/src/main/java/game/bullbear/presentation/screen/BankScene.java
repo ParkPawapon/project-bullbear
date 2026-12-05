@@ -14,15 +14,16 @@ final class BankScene implements SceneView {
     static final String[] ACCOUNT = {"banked", "goal"};
     static final String[] INCOME = {"interest", "income"};
 
+    private static final String DEPOSIT_COLUMN = "deposit";
     private static final float COLUMN = (Terminal.SCREEN.width() - 20 - 4 - 24 - 14) / 2;
 
     @Override
     public void build(Group root, SceneContext context) {
-        depositButton(context, draw(root, context, "bank.voice"));
+        depositButton(context, depositColumn(draw(root, context, "bank.voice")));
     }
 
-    /** Draws bank.exe and returns its deposit column, where the deposit state is shown. */
-    static Table draw(Group root, SceneContext context, String voice) {
+    /** Draws bank.exe; its deposit column shows the deposit state. */
+    static RoundChrome.Window draw(Group root, SceneContext context, String voice) {
         var strings = context.strings();
         var window = RoundChrome.open(root, context, strings.get("bank.window"), Route.BANK, voice);
         var body = window.body();
@@ -98,7 +99,13 @@ final class BankScene implements SceneView {
         foot.add(done).height(44);
         body.add(foot).growX().padTop(6);
         Terminal.wire(context, done, context::back);
-        return deposit;
+        deposit.setName(DEPOSIT_COLUMN);
+        return window;
+    }
+
+    /** The deposit column of a drawn bank.exe. */
+    static Table depositColumn(RoundChrome.Window window) {
+        return window.body().findActor(DEPOSIT_COLUMN);
     }
 
     /** The DEPOSIT button under the warning; it asks before banking. */

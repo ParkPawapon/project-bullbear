@@ -81,7 +81,17 @@ classDiagram
     }
     class SceneId {
         <<enumeration>>
-        DESK
+        DESK ... ENDLESS
+        +frame() String
+        +app() Optional~Route~
+    }
+    class UiSession {
+        +hasSave() boolean
+        +round() int
+        +stage() int
+        +settings() LedgerSettings
+        +stake() StakeDraft
+        +shelf() ShopShelf
     }
     Game <|-- FoundationGame
     ScreenAdapter <|-- GameScreen
@@ -104,6 +114,8 @@ classDiagram
     GameScreen *-- SceneFlow
     GameScreen ..> SceneView : builds
     SceneFlow --> SceneId
+    GameScreen ..> UiSession : scenes read and update
+    SceneId --> Route : taskbar app
     GameDesignCatalog --> StockId
     GameDesignCatalog --> NewsSourceId
     GameDesignCatalog --> CharmCategory

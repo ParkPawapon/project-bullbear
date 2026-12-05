@@ -107,6 +107,15 @@ final class LedgerScene implements SceneView {
         row(
                 context,
                 page,
+                strings.get("ledger.lens"),
+                strings.get("ledger.lens.note"),
+                Paper.select(context, () -> settings.lens().label(), settings::nextLens),
+                124,
+                40,
+                true);
+        row(
+                context,
+                page,
                 strings.get("ledger.diagnostics"),
                 strings.get("ledger.diagnostics.note"),
                 Paper.check(context, settings::diagnostics, settings::toggleDiagnostics),

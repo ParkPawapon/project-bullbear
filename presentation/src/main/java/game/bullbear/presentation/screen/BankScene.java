@@ -108,6 +108,25 @@ final class BankScene implements SceneView {
         return window.body().findActor(DEPOSIT_COLUMN);
     }
 
+    /** What a logged deposit shows in place of DEPOSIT: the note and ANOTHER. */
+    static void logged(SceneContext context, Table deposit) {
+        var strings = context.strings();
+        var row = new Table();
+        row.add(Terminal.amber(context, strings.get("bank.logged"), 20, PixelTheme.AMBER))
+                .expandX()
+                .left();
+        var another = Terminal.button(context, strings.get("bank.another"), false);
+        row.add(another).height(44);
+        deposit.add(row).growX().padTop(8).row();
+        Terminal.wire(
+                context,
+                another,
+                () -> {
+                    context.session().typeDeposit("");
+                    context.replace(SceneId.BANK);
+                });
+    }
+
     /** The DEPOSIT button under the warning; it asks before banking. */
     static void depositButton(SceneContext context, Table deposit) {
         var button = Terminal.button(context, context.strings().get("bank.deposit.button"), true);

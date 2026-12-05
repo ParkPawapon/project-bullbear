@@ -77,10 +77,16 @@ Click the objects on the desk: the monitor plays, the ledger opens settings, the
 |---|---|
 | `domain` | Java identities for the design concepts |
 | `application` | Immutable design catalog |
-| `presentation` | Scene2D workspace and navigation |
+| `presentation` | The desk and terminal scenes, drawn over pre-rendered room plates |
 | `desktop` | Native launch and distribution |
 
 [Original design](GAME_DESIGN.md) · [Traceability](docs/design/traceability.md) · [Architecture](docs/architecture/overview.md) · [Verification](docs/foundation/verification.md)
+
+## Scenes
+
+Every frame of the scene map has a scene. The desk is home: the monitor plays, the ledger opens settings, the contract shows the terms, an idol explains its charm and the door asks before you leave. On the monitor a round runs round start → news.net → stocks.exe → confirm → market reveal → result, with bank.exe and shop.exe beside them; round three closes the stage through the review into stage cleared, game over or victory, and victory can continue into endless rounds.
+
+The screens show the design's placeholder values (`[Coin]`, `[goal]`, `[headline]`). They keep only interface state such as typed amounts, the shop's sold slots and the ledger's choices; game rules, money and outcomes stay in the domain for later phases. Until then the stage review lets you pick which ending to see. The ledger's LENS row switches the room between the design's fine, chunky and clean lens.
 
 ## CI archives and contributions
 

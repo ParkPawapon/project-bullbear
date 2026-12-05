@@ -54,7 +54,9 @@ public enum SceneId {
     /** 17 Game over: on the monitor. */
     GAME_OVER("17"),
     /** 17a Game over: the desk. */
-    VOID_DESK("17a");
+    VOID_DESK("17a"),
+    /** 18 Victory: on the monitor. */
+    VICTORY("18");
 
     private final String frame;
     private final Route app;

@@ -1,18 +1,11 @@
 package game.bullbear.presentation.screen;
 
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField;
-import com.badlogic.gdx.scenes.scene2d.ui.TextField.TextFieldStyle;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import game.bullbear.domain.stock.StockId;
 import game.bullbear.presentation.navigation.Route;
 import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.scene.StakeDraft;
-import game.bullbear.presentation.theme.FoundationSkin;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.ui.Outline;
 import java.util.Locale;
@@ -74,7 +67,15 @@ final class StocksScene implements SceneView {
             row.add(chart).width(history).height(30);
             row.add(Terminal.amber(context, strings.get("stocks.return"), 20, PixelTheme.AMBER))
                     .width(LAST);
-            row.add(field(context, draft, stock)).width(BUY).height(44).padRight(0);
+            row.add(
+                            Terminal.field(
+                                    context,
+                                    draft.typed(stock),
+                                    StakeDraft.MAX_DIGITS,
+                                    text -> draft.type(stock, text)))
+                    .width(BUY)
+                    .height(44)
+                    .padRight(0);
             body.add(row).height(ROW).left().row();
         }
         body.add().expandY().row();
@@ -92,49 +93,5 @@ final class StocksScene implements SceneView {
         foot.add(confirm).height(44);
         body.add(foot).growX().padTop(6);
         Terminal.wire(context, confirm, () -> context.open(SceneId.CONFIRM));
-    }
-
-    /** A terminal text field for the Coin to put on one stock. Digits only. */
-    static TextField field(SceneContext context, StakeDraft draft, StockId stock) {
-        var skin = context.ui().skin();
-        var style = new TextFieldStyle();
-        style.font = skin.get(FoundationSkin.INPUT_FONT, BitmapFont.class);
-        style.fontColor = new Color(PixelTheme.AMBER);
-        style.messageFont = style.font;
-        style.messageFontColor = new Color(PixelTheme.AMBER_DIM);
-        style.background =
-                padded(
-                        Terminal.box(
-                                context,
-                                PixelTheme.BAR,
-                                PixelTheme.AMBER_DIM,
-                                1,
-                                Outline.Style.SOLID));
-        style.focusedBackground =
-                padded(
-                        Terminal.box(
-                                context, PixelTheme.BAR, PixelTheme.AMBER, 2, Outline.Style.SOLID));
-        style.cursor = context.ui().fill(PixelTheme.AMBER);
-        style.cursor.setMinWidth(2);
-        style.selection = context.ui().fill(PixelTheme.AMBER_DARK);
-        var field = new TextField(draft.typed(stock), style);
-        field.setMessageText(context.strings().get("value.coin"));
-        field.setTextFieldFilter((text, character) -> character >= '0' && character <= '9');
-        field.setMaxLength(StakeDraft.MAX_DIGITS);
-        field.addListener(
-                new ChangeListener() {
-                    @Override
-                    public void changed(ChangeEvent event, Actor actor) {
-                        draft.type(stock, field.getText());
-                    }
-                });
-        context.control(field, () -> field.getStage().setKeyboardFocus(field), on -> {});
-        return field;
-    }
-
-    private static Outline padded(Outline outline) {
-        outline.setLeftWidth(10);
-        outline.setRightWidth(10);
-        return outline;
     }
 }

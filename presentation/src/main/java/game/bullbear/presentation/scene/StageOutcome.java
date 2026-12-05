@@ -8,12 +8,12 @@ public enum StageOutcome {
     MET,
     SHORT;
 
-    /** The scene a closed stage opens: cleared, victory after the last stage, or game over. */
+    /** The scene a closed stage opens: cleared, victory on stage seven, or game over. */
     public SceneId closes(int stage) {
         if (this == SHORT) {
-            return SceneId.forName("GAME_OVER").orElse(SceneId.STAGE_REVIEW);
+            return SceneId.GAME_OVER;
         }
-        return SceneId.forName(stage >= UiSession.STAGES ? "VICTORY" : "CLEARED")
-                .orElse(SceneId.STAGE_REVIEW);
+        // Stage seven wins the campaign; endless stages after it are simply cleared.
+        return stage == UiSession.STAGES ? SceneId.VICTORY : SceneId.CLEARED;
     }
 }

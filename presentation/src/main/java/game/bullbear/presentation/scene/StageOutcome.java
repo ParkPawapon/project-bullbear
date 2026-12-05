@@ -11,7 +11,7 @@ public enum StageOutcome {
     /** The scene a closed stage opens: cleared, victory on stage seven, or game over. */
     public SceneId closes(int stage) {
         if (this == SHORT) {
-            return SceneId.GAME_OVER;
+            return stage > UiSession.STAGES ? SceneId.PAID_DESK : SceneId.GAME_OVER;
         }
         // Stage seven wins the campaign; endless stages after it are simply cleared.
         return stage == UiSession.STAGES ? SceneId.VICTORY : SceneId.CLEARED;

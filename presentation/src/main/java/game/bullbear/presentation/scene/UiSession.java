@@ -10,6 +10,7 @@ public final class UiSession {
 
     private final LedgerSettings settings = new LedgerSettings();
     private final StakeDraft stake = new StakeDraft();
+    private final ShopShelf shelf = new ShopShelf();
     private boolean runStarted;
     private int round = 1;
     private String deposit = "";
@@ -25,6 +26,10 @@ public final class UiSession {
             throw new IllegalArgumentException("Unknown idol " + key);
         }
         idol = key;
+    }
+
+    public ShopShelf shelf() {
+        return shelf;
     }
 
     public StakeDraft stake() {

@@ -15,10 +15,12 @@ public final class UiSession {
     private final StakeDraft stake = new StakeDraft();
     private final ShopShelf shelf = new ShopShelf();
     private boolean runStarted;
+    private boolean previewFinished;
     private int round = 1;
     private int stage = 1;
     private StageOutcome outcome = StageOutcome.MET;
     private String deposit = "";
+    private boolean revealReviewed;
     private String idol = DeskLayout.IDOLS.getFirst().key();
 
     /** The idol the player last picked up, shown by the charm panel. */
@@ -47,7 +49,22 @@ public final class UiSession {
     }
 
     public void typeDeposit(String text) {
-        deposit = text == null ? "" : text.replaceAll("[^0-9]", "");
+        String digits = text == null ? "" : text.replaceAll("[^0-9]", "");
+        deposit = digits.substring(0, Math.min(digits.length(), StakeDraft.MAX_DIGITS));
+    }
+
+    public boolean hasDepositDraft() {
+        return deposit.chars().anyMatch(digit -> digit != '0');
+    }
+
+    /**
+     * Completes the UI preview and clears the input. The wallet and bank are outside this model.
+     */
+    public void commitDepositPreview() {
+        if (!hasDepositDraft()) {
+            throw new IllegalStateException("A positive deposit draft is required");
+        }
+        deposit = "";
     }
 
     public LedgerSettings settings() {
@@ -56,7 +73,7 @@ public final class UiSession {
 
     /** Whether a run has been started in this launch, so the desk shows a save. */
     public boolean hasSave() {
-        return runStarted;
+        return runStarted && !previewFinished;
     }
 
     /** The idols on the desk: none before a run, the scene map's default two after. */
@@ -73,6 +90,11 @@ public final class UiSession {
         return stage;
     }
 
+    /** Closes the preview while retaining its final stage for this launch. */
+    public void finishPreview() {
+        previewFinished = true;
+    }
+
     /** Whether the campaign is won and play goes on past stage seven. */
     public boolean endless() {
         return stage > STAGES;
@@ -87,6 +109,7 @@ public final class UiSession {
     public void nextStage() {
         stage++;
         round = 1;
+        revealReviewed = false;
         stake.clear();
         shelf.restock();
     }
@@ -95,9 +118,14 @@ public final class UiSession {
     public void newContract() {
         stage = 1;
         round = 1;
+        deposit = "";
+        revealReviewed = false;
         stake.clear();
         shelf.restock();
         outcome = StageOutcome.MET;
+        idol = DeskLayout.IDOLS.getFirst().key();
+        runStarted = true;
+        previewFinished = false;
     }
 
     /** The ending the stage review shows when the stage is closed. */
@@ -119,9 +147,18 @@ public final class UiSession {
         return round == ROUNDS;
     }
 
-    /** Moves to the next round and restocks the shop; after the last one a new stage starts. */
+    /** Updates the sample shelf once per preview result. */
+    public void reviewReveal() {
+        if (!revealReviewed) {
+            revealReviewed = true;
+            shelf.restock();
+        }
+    }
+
+    /** Moves to the next preview round. */
     public void nextRound() {
         round = round % ROUNDS + 1;
+        revealReviewed = false;
         stake.clear();
         shelf.restock();
     }

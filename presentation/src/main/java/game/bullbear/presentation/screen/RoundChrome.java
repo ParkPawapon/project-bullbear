@@ -33,7 +33,7 @@ final class RoundChrome {
         var screen = Terminal.open(root, context);
         var frame = new Table();
         frame.setSize(Terminal.SCREEN.width(), Terminal.SCREEN.height());
-        frame.add(status(context)).height(STATUS).growX().row();
+        frame.add(status(context)).height(STATUS).width(Terminal.SCREEN.width()).row();
 
         var window = new Table();
         window.setBackground(
@@ -47,9 +47,14 @@ final class RoundChrome {
         var body = new Table();
         body.top().left();
         window.add(body).grow();
-        frame.add(window).grow().pad(10).row();
+        // Fixed to the tube face: content never widens the window past the screen.
+        frame.add(window)
+                .width(Terminal.SCREEN.width() - 20)
+                .height(Terminal.SCREEN.height() - STATUS - TASKBAR - 20)
+                .pad(10)
+                .row();
 
-        frame.add(taskbar(context, active)).height(TASKBAR).growX();
+        frame.add(taskbar(context, active)).height(TASKBAR).width(Terminal.SCREEN.width());
         screen.addActor(frame);
 
         Terminal.glass(root, context);

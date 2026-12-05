@@ -62,9 +62,11 @@ public final class TrackedLabel extends Widget {
         return width + Math.max(count - 1, 0) * tracking;
     }
 
+    /** The full line box, as CSS lays a line out, so rows keep the design's spacing. */
     @Override
     public float getPrefHeight() {
-        return font.getData().capHeight * scale;
+        var data = font.getData();
+        return data.lineHeight * scale / data.scaleY;
     }
 
     @Override
@@ -80,11 +82,15 @@ public final class TrackedLabel extends Widget {
         var data = font.getData();
         float oldX = data.scaleX;
         float oldY = data.scaleY;
+        // Metrics are stored at the font's current scale; bring them to this label's scale.
+        float factor = scale / oldY;
+        // BitmapFont draws from the cap line; place the baseline where the line box puts it.
+        float baseline = y + getHeight() - (data.lineHeight + data.descent) * factor;
+        float top = baseline + data.capHeight * factor;
         data.setScale(scale);
         try {
             font.setColor(tint.r, tint.g, tint.b, tint.a * parentAlpha * getColor().a);
             float cursor = x;
-            float top = y + getHeight();
             for (int index = 0; index < text.length(); index++) {
                 char character = text.charAt(index);
                 Glyph glyph = data.getGlyph(character);

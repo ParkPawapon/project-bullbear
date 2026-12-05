@@ -15,6 +15,7 @@ import game.bullbear.application.catalog.GameDesignCatalog;
 import game.bullbear.presentation.UiStrings;
 import game.bullbear.presentation.scene.SceneFlow;
 import game.bullbear.presentation.scene.SceneId;
+import game.bullbear.presentation.scene.StageMoment;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.ui.Ui;
 import java.util.EnumMap;
@@ -80,6 +81,7 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.SHOP, new ShopScene(false));
         scenes.put(SceneId.SHOP_BOUGHT, new ShopScene(true));
         scenes.put(SceneId.STAGE_REVIEW, new StageReviewScene());
+        scenes.put(SceneId.CLEARED, new MomentScreenScene(StageMoment.CLEARED));
         for (SceneId scene : SceneId.values()) {
             if (!scenes.containsKey(scene)) {
                 throw new IllegalStateException("No view for scene " + scene);

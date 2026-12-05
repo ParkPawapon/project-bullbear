@@ -28,7 +28,9 @@ public enum SceneId {
     /** 09 Stocks: stocks.exe. */
     STOCKS("09", Route.STOCKS),
     /** 10 Confirm purchase. */
-    CONFIRM("10");
+    CONFIRM("10"),
+    /** 11 Market reveal. */
+    REVEAL("11");
 
     private final String frame;
     private final Route app;

@@ -76,7 +76,7 @@ final class ConfirmScene implements SceneView {
         buttons.add(confirm).height(44);
         body.add(buttons).right().fill(false, false);
         Terminal.wire(context, back, () -> context.open(SceneId.STOCKS));
-        RoundStartScene.open(context, confirm, SceneId.forName("REVEAL"));
+        Terminal.wire(context, confirm, () -> context.open(SceneId.REVEAL));
     }
 
     /** The stocks with an amount typed, or the design's example when none are. */

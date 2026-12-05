@@ -83,6 +83,7 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.SHOP, new ShopScene(false));
         scenes.put(SceneId.SHOP_BOUGHT, new ShopScene(true));
         scenes.put(SceneId.STAGE_REVIEW, new StageReviewScene());
+        scenes.put(SceneId.ENDLESS, new EndlessScene());
         scenes.put(SceneId.CLEARED, new MomentScreenScene(StageMoment.CLEARED));
         scenes.put(SceneId.GAME_OVER, new MomentScreenScene(StageMoment.VOID));
         scenes.put(SceneId.VICTORY, new MomentScreenScene(StageMoment.PAID));
@@ -110,13 +111,10 @@ public final class GameScreen extends ScreenAdapter {
                                         "moment.paid.keep",
                                         PixelTheme.SEAL,
                                         -1.5f,
-                                        context ->
-                                                SceneId.forName("ENDLESS")
-                                                        .ifPresent(
-                                                                scene -> {
-                                                                    context.session().nextStage();
-                                                                    context.restart(scene);
-                                                                })))));
+                                        context -> {
+                                            context.session().nextStage();
+                                            context.restart(SceneId.ENDLESS);
+                                        }))));
         scenes.put(
                 SceneId.VOID_DESK,
                 new MomentDeskScene(
@@ -163,7 +161,7 @@ public final class GameScreen extends ScreenAdapter {
                                         -1.5f,
                                         context -> {
                                             context.session().nextStage();
-                                            context.restart(SceneId.ROUND_START);
+                                            context.restart(context.session().roundOpens());
                                         }))));
         for (SceneId scene : SceneId.values()) {
             if (!scenes.containsKey(scene)) {

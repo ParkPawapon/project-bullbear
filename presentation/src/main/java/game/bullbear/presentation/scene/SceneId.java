@@ -30,7 +30,9 @@ public enum SceneId {
     /** 10 Confirm purchase. */
     CONFIRM("10"),
     /** 11 Market reveal. */
-    REVEAL("11");
+    REVEAL("11"),
+    /** 12 Round result. */
+    RESULT("12");
 
     private final String frame;
     private final Route app;

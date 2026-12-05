@@ -5,7 +5,9 @@ import java.util.Locale;
 
 /** A background plate of the room, rendered from the design by tools/render_plates.py. */
 public enum Plate {
-    DESK("desk-c2");
+    DESK("desk-c2"),
+    /** The desk with every object lit, cut into pieces under the pointer. */
+    DESK_LIT("desk-lit");
 
     private final String file;
 

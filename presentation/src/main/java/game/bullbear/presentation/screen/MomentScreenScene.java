@@ -3,7 +3,6 @@ package game.bullbear.presentation.screen;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
-import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.scene.StageMoment;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
@@ -61,7 +60,7 @@ final class MomentScreenScene implements SceneView {
 
     /** Pulls the camera back to the desk, where the moment plays out. */
     void stepBack(SceneContext context) {
-        SceneId.forName(moment.name() + "_DESK")
+        moment.desk()
                 .ifPresent(
                         scene -> {
                             context.stepBackFromMonitor();

@@ -10,6 +10,8 @@ public enum Plate {
     DESK_EMPTY("desk-c0"),
     /** The desk with every object lit, cut into pieces under the pointer. */
     DESK_LIT("desk-lit"),
+    /** The desk after a cleared stage: the contract stamped STAGE CLEARED. */
+    DESK_CLEARED("desk-cleared"),
     /** The camera in front of the monitor. */
     MONITOR("monitor-c2"),
     /** In front of the monitor before any run: no idol beside it. */

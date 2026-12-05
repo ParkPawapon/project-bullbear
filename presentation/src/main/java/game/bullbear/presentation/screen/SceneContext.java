@@ -1,5 +1,6 @@
 package game.bullbear.presentation.screen;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
@@ -115,9 +116,25 @@ public final class SceneContext {
         exit.run();
     }
 
+    /**
+     * A plate's texture through the current lens. The default lens is loaded at start; another
+     * lens's plates load the first time they are shown and stay in the skin, which owns them.
+     */
+    public Texture texture(Plate plate) {
+        var lens = session.settings().lens();
+        var skin = ui.skin();
+        String key = plate.key(lens);
+        if (!skin.has(key, Texture.class)) {
+            var texture = new Texture(Gdx.files.classpath(plate.path(lens)));
+            texture.setFilter(plate.filter(lens), plate.filter(lens));
+            skin.add(key, texture);
+        }
+        return skin.get(key, Texture.class);
+    }
+
     /** The full-frame room plate. */
     public Image plate(Plate plate) {
-        var image = new Image(ui.skin().get(plate.key(), Texture.class));
+        var image = new Image(texture(plate));
         image.setBounds(0, 0, PixelTheme.CANVAS_WIDTH, PixelTheme.CANVAS_HEIGHT);
         return image;
     }

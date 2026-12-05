@@ -73,6 +73,16 @@ public final class UiSession {
         return stage;
     }
 
+    /** Whether the campaign is won and play goes on past stage seven. */
+    public boolean endless() {
+        return stage > STAGES;
+    }
+
+    /** The scene that opens each round: the endless round once the campaign is won. */
+    public SceneId roundOpens() {
+        return endless() ? SceneId.ENDLESS : SceneId.ROUND_START;
+    }
+
     /** Moves to the next stage at its first round. */
     public void nextStage() {
         stage++;

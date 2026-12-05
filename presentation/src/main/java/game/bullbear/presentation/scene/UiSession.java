@@ -8,11 +8,16 @@ public final class UiSession {
     /** Rounds in a stage, as the design's run has. */
     public static final int ROUNDS = 3;
 
+    /** Stages in the campaign before victory. */
+    public static final int STAGES = 7;
+
     private final LedgerSettings settings = new LedgerSettings();
     private final StakeDraft stake = new StakeDraft();
     private final ShopShelf shelf = new ShopShelf();
     private boolean runStarted;
     private int round = 1;
+    private int stage = 1;
+    private StageOutcome outcome = StageOutcome.MET;
     private String deposit = "";
     private String idol = DeskLayout.IDOLS.getFirst().key();
 
@@ -61,6 +66,37 @@ public final class UiSession {
 
     public void startRun() {
         runStarted = true;
+    }
+
+    /** The stage the screens are on, counting on past {@link #STAGES} in endless play. */
+    public int stage() {
+        return stage;
+    }
+
+    /** Moves to the next stage at its first round. */
+    public void nextStage() {
+        stage++;
+        round = 1;
+        stake.clear();
+        shelf.restock();
+    }
+
+    /** Starts a new contract from stage 1, as after the contract is void. */
+    public void newContract() {
+        stage = 1;
+        round = 1;
+        stake.clear();
+        shelf.restock();
+        outcome = StageOutcome.MET;
+    }
+
+    /** The ending the stage review shows when the stage is closed. */
+    public StageOutcome outcome() {
+        return outcome;
+    }
+
+    public void pickOutcome(StageOutcome value) {
+        outcome = java.util.Objects.requireNonNull(value, "outcome");
     }
 
     /** The round of the stage the screens are on, 1 to {@link #ROUNDS}. */

@@ -1,7 +1,6 @@
 package game.bullbear.presentation.screen;
 
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import game.bullbear.presentation.UiStrings;
@@ -43,7 +42,7 @@ final class DeskScene implements SceneView {
         title(overlay, ui, strings.get("title"), strings.get("subtitle"));
 
         var hover = new HoverState();
-        var lit = ui.skin().get(Plate.DESK_LIT.key(), Texture.class);
+        var lit = context.texture(Plate.DESK_LIT);
         var caption = new Caption[1];
         var monitorPress = new Runnable[1];
         String idle = strings.get(session.hasSave() ? "desk.voice.back" : "desk.voice.first");

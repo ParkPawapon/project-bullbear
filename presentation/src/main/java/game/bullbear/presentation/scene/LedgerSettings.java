@@ -15,6 +15,7 @@ public final class LedgerSettings {
     private boolean motion = true;
     private int grain = 40;
     private boolean diagnostics;
+    private Lens lens = Lens.FINE;
 
     public boolean sound() {
         return sound;
@@ -60,6 +61,15 @@ public final class LedgerSettings {
 
     public void setGrain(int value) {
         grain = percent(value);
+    }
+
+    public Lens lens() {
+        return lens;
+    }
+
+    /** Steps to the next lens filter, wrapping round. */
+    public void nextLens() {
+        lens = lens.next();
     }
 
     public boolean diagnostics() {

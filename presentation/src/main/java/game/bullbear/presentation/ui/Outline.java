@@ -35,6 +35,11 @@ public final class Outline extends BaseDrawable {
         setBottomHeight(inset);
     }
 
+    /** Whether the box is filled rather than only outlined. */
+    public boolean filled() {
+        return fill.a > 0;
+    }
+
     @Override
     public void draw(Batch batch, float x, float y, float w, float h) {
         var previous = batch.getPackedColor();

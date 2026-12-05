@@ -1,5 +1,8 @@
 package game.bullbear.presentation.scene;
 
+import game.bullbear.presentation.navigation.Route;
+import java.util.Optional;
+
 /** One scene per frame of the Bullbear scene map. */
 public enum SceneId {
     /** 01 The desk: home. */
@@ -17,12 +20,35 @@ public enum SceneId {
     /** 06 Door: quit? */
     DOOR("06"),
     /** 06a Left the room. */
-    LEFT_ROOM("06a");
+    LEFT_ROOM("06a"),
+    /** 07 Round start: interest paid before the news. */
+    ROUND_START("07");
 
     private final String frame;
+    private final Route app;
 
     SceneId(String frame) {
+        this(frame, null);
+    }
+
+    SceneId(String frame, Route app) {
         this.frame = frame;
+        this.app = app;
+    }
+
+    /** The terminal app this scene is, if any, for the taskbar. */
+    public Optional<Route> app() {
+        return Optional.ofNullable(app);
+    }
+
+    /** The scene that opens a terminal app from the taskbar, once it exists. */
+    public static Optional<SceneId> forApp(Route route) {
+        for (SceneId scene : values()) {
+            if (scene.app == route) {
+                return Optional.of(scene);
+            }
+        }
+        return Optional.empty();
     }
 
     /** The frame number in the scene map. */

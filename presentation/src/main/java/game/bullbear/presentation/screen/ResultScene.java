@@ -100,7 +100,7 @@ final class ResultScene implements SceneView {
         RoundStartScene.open(context, bank, SceneId.forApp(Route.BANK));
         RoundStartScene.open(context, shop, SceneId.forApp(Route.SHOP));
         if (finalRound) {
-            RoundStartScene.open(context, next, SceneId.forName("STAGE_REVIEW"));
+            Terminal.wire(context, next, () -> context.open(SceneId.STAGE_REVIEW));
         } else {
             Terminal.wire(
                     context,

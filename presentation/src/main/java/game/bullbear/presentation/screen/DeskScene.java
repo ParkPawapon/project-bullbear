@@ -25,6 +25,14 @@ final class DeskScene implements SceneView {
 
     @Override
     public void build(Group root, SceneContext context) {
+        draw(root, context, null);
+    }
+
+    /**
+     * Draws the desk. A panel opened from the desk passes the line the voice says while it is open;
+     * {@code null} keeps the desk's own lines.
+     */
+    static void draw(Group root, SceneContext context, String panelLine) {
         var ui = context.ui();
         var strings = context.strings();
         var session = context.session();
@@ -112,7 +120,7 @@ final class DeskScene implements SceneView {
         overlay.addActor(version);
 
         root.addActor(overlay);
-        caption[0] = context.caption(root, idle);
+        caption[0] = context.caption(root, panelLine == null ? idle : panelLine);
         if (context.takeStepBack()) {
             caption[0].setLine(strings.get("desk.voice.pull"));
             Camera.pullOut(plate, overlay, () -> caption[0].setLine(idle));
@@ -133,6 +141,8 @@ final class DeskScene implements SceneView {
     private static void press(SceneContext context, DeskObject object) {
         if (object == DeskLayout.DOOR) {
             context.exit();
+        } else if (object == DeskLayout.LEDGER) {
+            context.open(SceneId.LEDGER);
         }
     }
 

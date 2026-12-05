@@ -87,6 +87,12 @@ public final class SceneContext {
         back.run();
     }
 
+    /** Returns to the desk and forgets the way back, as after leaving the room. */
+    public void flowHome() {
+        flow.home();
+        open.accept(flow.current());
+    }
+
     public void exit() {
         exit.run();
     }

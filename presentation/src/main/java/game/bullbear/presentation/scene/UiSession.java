@@ -5,9 +5,13 @@ package game.bullbear.presentation.scene;
  * outcome: there is no save file, so every launch starts as a first visit.
  */
 public final class UiSession {
+    /** Rounds in a stage, as the design's run has. */
+    public static final int ROUNDS = 3;
+
     private final LedgerSettings settings = new LedgerSettings();
     private final StakeDraft stake = new StakeDraft();
     private boolean runStarted;
+    private int round = 1;
     private String idol = DeskLayout.IDOLS.getFirst().key();
 
     /** The idol the player last picked up, shown by the charm panel. */
@@ -42,5 +46,21 @@ public final class UiSession {
 
     public void startRun() {
         runStarted = true;
+    }
+
+    /** The round of the stage the screens are on, 1 to {@link #ROUNDS}. */
+    public int round() {
+        return round;
+    }
+
+    /** Whether this is the stage's last round, whose result closes the stage. */
+    public boolean finalRound() {
+        return round == ROUNDS;
+    }
+
+    /** Moves to the next round; after the last one a new stage starts at round 1. */
+    public void nextRound() {
+        round = round % ROUNDS + 1;
+        stake.clear();
     }
 }

@@ -11,6 +11,8 @@ public final class PixelTheme {
     public static final int SCREEN = 0x120B04FF;
     public static final int AMBER = 0xFFB347FF;
     public static final int AMBER_DIM = 0xC9862AFF;
+    public static final int AMBER_BRIGHT = 0xFFD08AFF;
+    public static final int SCREEN_SHADE = 0x120B04E6;
     public static final int AMBER_FAINT = 0x8A5A1AFF;
     public static final int AMBER_DARK = 0x6A4614FF;
     public static final int AMBER_DEEP = 0x3A2508FF;

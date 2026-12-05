@@ -25,6 +25,17 @@ public final class PixelTheme {
     public static final int SUBTITLE = 0xA99B7DFF;
     public static final int VERSION = 0x8C806AFF;
     public static final int CAPTION = 0x080604CC;
+    public static final int DIM = 0x000000B3;
+    public static final int SHEET = 0xD8CAA5FF;
+    public static final int PAGE = 0xE2D5B4FF;
+    public static final int COVER = 0x4C1D17FF;
+    public static final int COVER_EDGE = 0x2A0E0BFF;
+    public static final int INK_SOFT = 0x5A4A33FF;
+    public static final int INK_HEAVY = 0x2A2118FF;
+    public static final int RULE = 0xB5A47EFF;
+    public static final int SEAL = 0x7E241CFF;
+    public static final int FIELD = 0xEFE5C9FF;
+    public static final int FIELD_EDGE = 0x8C7A55FF;
     public static final int SHADOW = 0x0000008C;
     public static final int BLACK = 0x000000FF;
     public static final int WHITE = 0xFFFFFFFF;

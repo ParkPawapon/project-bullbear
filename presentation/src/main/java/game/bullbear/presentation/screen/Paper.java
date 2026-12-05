@@ -1,8 +1,5 @@
 package game.bullbear.presentation.screen;
 
-import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.g2d.Batch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
@@ -19,6 +16,7 @@ import com.badlogic.gdx.utils.Align;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.FoundationSkin;
 import game.bullbear.presentation.theme.PixelTheme;
+import game.bullbear.presentation.ui.Dashes;
 import game.bullbear.presentation.ui.Outline;
 import game.bullbear.presentation.ui.TrackedLabel;
 import java.util.function.BooleanSupplier;
@@ -27,9 +25,6 @@ import java.util.function.Supplier;
 
 /** The desk's paper panels: the dimmed room, ink buttons, dashed rules and form controls. */
 final class Paper {
-    private static final float DASH = 3;
-    private static final float GAP = 3;
-
     private Paper() {}
 
     /** Dims everything drawn so far and keeps clicks and keyboard focus from reaching it. */
@@ -100,24 +95,7 @@ final class Paper {
 
     /** A dashed line under a row. */
     static Widget rule(SceneContext context, int rgba) {
-        TextureRegion pixel = context.ui().skin().getRegion(FoundationSkin.PIXEL);
-        var color = new Color(rgba);
-        return new Widget() {
-            @Override
-            public float getPrefHeight() {
-                return 1;
-            }
-
-            @Override
-            public void draw(Batch batch, float parentAlpha) {
-                var previous = batch.getPackedColor();
-                batch.setColor(color.r, color.g, color.b, color.a * parentAlpha);
-                for (float at = 0; at < getWidth(); at += DASH + GAP) {
-                    batch.draw(pixel, getX() + at, getY(), Math.min(DASH, getWidth() - at), 1);
-                }
-                batch.setPackedColor(previous);
-            }
-        };
+        return new Dashes(context.ui().skin().getRegion(FoundationSkin.PIXEL), rgba, 3, 3, 1);
     }
 
     /** A square checkbox in the ledger's red. */

@@ -29,11 +29,22 @@ final class RoundChrome {
      * taskbar app, or {@code null} for none.
      */
     static Window open(Group root, SceneContext context, String title, Route active, String voice) {
+        return open(root, context, title, active, voice, context.strings().get("round.label"));
+    }
+
+    /** As {@link #open}, with the status bar's round label given, as on the stage's last round. */
+    static Window open(
+            Group root,
+            SceneContext context,
+            String title,
+            Route active,
+            String voice,
+            String roundLabel) {
         var strings = context.strings();
         var screen = Terminal.open(root, context);
         var frame = new Table();
         frame.setSize(Terminal.SCREEN.width(), Terminal.SCREEN.height());
-        frame.add(status(context)).height(STATUS).width(Terminal.SCREEN.width()).row();
+        frame.add(status(context, roundLabel)).height(STATUS).width(Terminal.SCREEN.width()).row();
 
         var window = new Table();
         window.setBackground(
@@ -69,15 +80,13 @@ final class RoundChrome {
         return new Window(body, caption);
     }
 
-    private static Table status(SceneContext context) {
+    private static Table status(SceneContext context, String roundLabel) {
         var strings = context.strings();
         var bar = new Table();
         bar.setBackground(context.ui().fill(PixelTheme.BAR));
         bar.pad(0, 14, 0, 14);
         bar.setTouchable(Touchable.disabled);
-        bar.add(Terminal.amber(context, strings.get("round.label"), 19, PixelTheme.AMBER))
-                .expandX()
-                .left();
+        bar.add(Terminal.amber(context, roundLabel, 19, PixelTheme.AMBER)).expandX().left();
         for (String key : new String[] {"wallet", "bank", "special"}) {
             bar.add(Terminal.amber(context, strings.get("status." + key), 19, PixelTheme.AMBER_DIM))
                     .padLeft(16)

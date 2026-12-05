@@ -84,6 +84,7 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.SHOP_BOUGHT, new ShopScene(true));
         scenes.put(SceneId.STAGE_REVIEW, new StageReviewScene());
         scenes.put(SceneId.CLEARED, new MomentScreenScene(StageMoment.CLEARED));
+        scenes.put(SceneId.GAME_OVER, new MomentScreenScene(StageMoment.VOID));
         scenes.put(
                 SceneId.CLEARED_DESK,
                 new MomentDeskScene(

@@ -42,7 +42,9 @@ public enum SceneId {
     /** 13b Bank: deposited. */
     BANK_DONE("13b"),
     /** 14 Shop: shop.exe. */
-    SHOP("14", Route.SHOP);
+    SHOP("14", Route.SHOP),
+    /** 14a Shop: bought. */
+    SHOP_BOUGHT("14a");
 
     private final String frame;
     private final Route app;

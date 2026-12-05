@@ -1,6 +1,6 @@
 # Bullbear
 
-Bullbear is a fictional investing roguelite for desktop computers. Phase 01 contains a runnable workspace with News, Stocks, Shop, and Bank placeholders.
+Bullbear is a fictional investing roguelite for desktop computers. The game opens full screen at the desk, the hub of every scene in the [scene map](https://www.figma.com/design/oSLBmIgVWxejnK8EfrD0YD). The screens show the design's placeholder values; the game mechanics behind them are separate work.
 
 ตัวเกมระยะ Foundation เปิดหน้าต่างและสลับหน้าได้ ระบบลงทุนและระบบเล่นจริงอยู่ในเฟสถัดไป
 
@@ -65,7 +65,7 @@ Use an X11 or Xwayland session with working OpenGL to open the workspace. The sa
 
 ## Controls and diagnostics
 
-Use Tab and Shift+Tab to move focus, Enter or Space to activate a control, and Escape to return Home from a placeholder.
+Click the objects on the desk: the monitor plays, the ledger opens settings, the contract explains the terms and the door quits. Escape steps back to the previous scene.
 
 - Use `--args=--help` with `:desktop:run` to check the launch arguments without graphics.
 - Use `--args=--smoke-test` with `:desktop:run` for a real frame and clean exit. A successful run prints `FOUNDATION_SMOKE_OK`. Give cached runs up to 60 seconds.
@@ -92,13 +92,13 @@ See the [contribution policy](CONTRIBUTING.md) for branch codes and reviews and 
 
 Run `clean check` for JUnit, Spotless, module boundaries, JaCoCo coverage and SpotBugs. Run `:desktop:cyclonedxDirectBom` to generate the desktop runtime SBOM. Run `:desktop:archiveAppImage` to build a native candidate with Java bundled. Run from the target operating system and JVM architecture.
 
-Use `--args=--thai-preview` with `:desktop:run` to view the shaped Thai sample. Use `--args=--diagnostics` to print logical and framebuffer dimensions and sampled frame timing. The default workspace remains English.
+Use `--args=--diagnostics` to print logical and framebuffer dimensions and sampled frame timing. The game is English only.
 
 See the [engineering runbook](docs/engineering/phase-01.1-runbook.md) for local settings, crash reports, release candidates, and dependency maintenance. [Verification evidence](docs/engineering/phase-01.1-evidence.md)
 
 ## Phase 02 core domain
 
-Run the `:domain:test` and `:application:test` tasks for the headless run, economy, visibility and progression tests. The desktop shell still opens the four unavailable feature panels. [Core model](docs/architecture/domain-model.md) · [State machine](docs/architecture/game-state-machine.md) · [Phase 02 evidence](docs/engineering/phase-02-evidence.md)
+Run the `:domain:test` and `:application:test` tasks for the headless run, economy, visibility and progression tests. [Core model](docs/architecture/domain-model.md) · [State machine](docs/architecture/game-state-machine.md) · [Phase 02 evidence](docs/engineering/phase-02-evidence.md)
 
 ## Phase 04 news intelligence
 

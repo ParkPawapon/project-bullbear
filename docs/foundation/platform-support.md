@@ -20,7 +20,7 @@ See the original Phase 01 commands and results in the [verification record](veri
 - Build the distribution on the target OS. On macOS, the Gradle run task and locally generated launcher include `-XstartOnFirstThread`. Use a Java runtime that matches the host and native library architecture.
 - On Linux, the default GLFW backend needs an X11 display such as Xorg, Xwayland, or Xvfb with a working OpenGL driver. The CI workflow uses Mesa software rendering in Xvfb.
 - The Gradle distribution contains scripts and JARs and requires a compatible external Java runtime. Phase 01.1 adds unsigned `jpackage` app-images with a bundled runtime. See the [candidate runbook](../engineering/phase-01.1-runbook.md#unsigned-native-candidates).
-- The shell defaults to English. The separate Thai technical preview uses pre-shaped labels. Dynamic text, wrapping and host-specific visual results are tracked in the [Phase 01.1 evidence](../engineering/phase-01.1-evidence.md).
+- The game is English only and opens full screen. `FitViewport` keeps the 1280 × 720 frame and letterboxes other aspect ratios.
 
 | Symptom | Investigation |
 |---|---|

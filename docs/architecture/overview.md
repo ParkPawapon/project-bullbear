@@ -6,10 +6,10 @@ Gradle compiles each layer separately, so the inner modules can be built and tes
 |---|---|---|
 | `domain` | Design identities, core run aggregate, immutable player view and deterministic market simulation | News, settlement, economy and charm algorithms |
 | `application` | Identity catalog, seeded random factory, in-memory game session and headless market owner | Playable use cases and coordination of resolvers |
-| `presentation` | One workspace and route-specific placeholder content | Screens, input, charts, animation, and localization |
+| `presentation` | The desk and monitor scenes of the scene map, drawn over pre-rendered room plates | Screens, input, charts, animation, and localization |
 | `desktop` | CLI, host startup, native window, composition, local settings and logs, app-image packaging | Platform adapters for future use cases |
 
-`DesktopLauncher` reads platform settings and starts local diagnostic logging before it composes a `GameDesignCatalog` with a `FoundationGame`. The game creates its skin and screen after OpenGL initialization. The screen owns one `Stage`, a `FitViewport`, and a `ShellNavigation` instance. The stage owns the batch it creates. The screen borrows the skin, which owns the color texture and bitmap font. Shutdown removes owned input routing and releases the stage before disposing the skin. The optional Thai preview owns a separate stage and shaped texture. The game releases acquired resources in reverse order when initialization fails or the window closes.
+`DesktopLauncher` reads platform settings and starts local diagnostic logging before it composes a `GameDesignCatalog` with a `FoundationGame`. The game creates its skin and screen after OpenGL initialization. `GameScreen` owns one `Stage`, a `FitViewport` and a `SceneFlow`, and rebuilds its scene layer through one `SceneView` per scene. The stage owns the batch it creates. The screen borrows the skin, which owns the color texture, the baked fonts and the room plates. Shutdown removes owned input routing and releases the stage before disposing the skin. The scene model in `presentation.scene` (scene IDs, flow and layout boxes) is plain Java and unit-tested. The game releases acquired resources in reverse order when initialization fails or the window closes.
 
 The current OOP evidence is private route state with validated transitions, immutable catalog output, constructor injection, and composition of framework components. The foundation uses inheritance for the libGDX `Game` and `ScreenAdapter` contracts. The enums express fixed identities.
 

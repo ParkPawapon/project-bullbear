@@ -14,7 +14,7 @@ flowchart TD
     Application --> Domain
 ```
 
-The launcher loads desktop preferences and constructs the catalog and game. In the default workspace the game owns the screen and skin, and the screen owns its stage and navigation. The screen rebuilds its placeholder content when the selected route changes. The Thai preview has its own stage and texture.
+The launcher loads desktop preferences and constructs the catalog and game. The game owns the screen and skin, and the screen owns its stage and scene flow. Each scene is built by its own view over a room plate.
 
 ```mermaid
 classDiagram
@@ -27,7 +27,6 @@ classDiagram
         HELP
         VERSION
         DIAGNOSTICS
-        THAI_PREVIEW
         SMOKE_TEST
         parse(args)
     }
@@ -65,32 +64,27 @@ classDiagram
         +smokeFrameRendered() boolean
     }
     class FoundationSkin {
-        +create() Skin
+        +create(plates) Skin
     }
-    class FoundationScreen {
+    class GameScreen {
         +show()
         +render(delta)
         +resize(width, height)
         +hide()
         +dispose()
     }
-    class ShellNavigation {
-        -current Route
-        +current() Route
-        +navigateTo(route)
-        +backToHome()
+    class SceneFlow {
+        -current SceneId
+        +open(scene)
+        +back() SceneId
+        +home()
     }
-    class Route {
+    class SceneId {
         <<enumeration>>
-        HOME
-        NEWS
-        STOCKS
-        SHOP
-        BANK
-        +title() String
+        DESK
     }
     Game <|-- FoundationGame
-    ScreenAdapter <|-- FoundationScreen
+    ScreenAdapter <|-- GameScreen
     DesktopLauncher ..> LauncherOptions
     DesktopLauncher ..> DesktopDirectories
     DesktopLauncher ..> SettingsStore
@@ -99,17 +93,17 @@ classDiagram
     DesktopLauncher ..> FoundationGame : constructs
     DesktopLauncher ..> GameDesignCatalog : constructs
     FoundationGame --> GameDesignCatalog
-    FoundationGame *-- FoundationScreen
-    FoundationGame *-- ThaiFontPreview
+    FoundationGame *-- GameScreen
     FoundationGame *-- OwnedResources
     FoundationGame ..> FoundationSkin
     FoundationGame *-- Skin
     FoundationSkin ..> PixelTheme
     FoundationSkin ..> Skin : creates
-    FoundationScreen --> Skin : borrows
-    FoundationScreen *-- Stage
-    FoundationScreen *-- ShellNavigation
-    ShellNavigation --> Route
+    GameScreen --> Skin : borrows
+    GameScreen *-- Stage
+    GameScreen *-- SceneFlow
+    GameScreen ..> SceneView : builds
+    SceneFlow --> SceneId
     GameDesignCatalog --> StockId
     GameDesignCatalog --> NewsSourceId
     GameDesignCatalog --> CharmCategory

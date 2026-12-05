@@ -12,6 +12,7 @@ public final class UiSession {
     private final StakeDraft stake = new StakeDraft();
     private boolean runStarted;
     private int round = 1;
+    private String deposit = "";
     private String idol = DeskLayout.IDOLS.getFirst().key();
 
     /** The idol the player last picked up, shown by the charm panel. */
@@ -28,6 +29,15 @@ public final class UiSession {
 
     public StakeDraft stake() {
         return stake;
+    }
+
+    /** The amount typed into bank.exe, digits only; kept only to show it again. */
+    public String deposit() {
+        return deposit;
+    }
+
+    public void typeDeposit(String text) {
+        deposit = text == null ? "" : text.replaceAll("[^0-9]", "");
     }
 
     public LedgerSettings settings() {

@@ -109,7 +109,12 @@ public final class DesktopLauncher {
             DesktopSettings settings, boolean smokeTest) {
         var config = new Lwjgl3ApplicationConfiguration();
         config.setTitle("Bullbear");
-        config.setWindowedMode(settings.width(), settings.height());
+        if (smokeTest) {
+            // The smoke run stays windowed so it also works on virtual displays.
+            config.setWindowedMode(settings.width(), settings.height());
+        } else {
+            config.setFullscreenMode(Lwjgl3ApplicationConfiguration.getDisplayMode());
+        }
         config.setWindowSizeLimits(DesktopSettings.MIN_WIDTH, DesktopSettings.MIN_HEIGHT, -1, -1);
         config.setHdpiMode(HdpiMode.Logical);
         config.setResizable(true);

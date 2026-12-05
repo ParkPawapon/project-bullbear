@@ -23,8 +23,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / "plates" / "DeskRoom.dc.html"
 WIDTH, HEIGHT = 1280, 720
-# The dithered lenses work in 1x cells, so 1x keeps them exact; the clean lens gets 2x.
-SCALE = {"fine": 1, "chunky": 1, "off": 2}
+# Every lens renders at 1x: the dithered ones work in 1x cells, and the clean one's film grain
+# makes a 2x plate several times larger for little gain once the game scales it smoothly.
+SCALE = {"fine": 1, "chunky": 1, "off": 1}
 FONTS = {
     "VT323": "VT323-Regular.ttf",
     "Special Elite": "SpecialElite-Regular.ttf",

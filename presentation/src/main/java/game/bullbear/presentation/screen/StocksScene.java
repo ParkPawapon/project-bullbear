@@ -91,7 +91,7 @@ final class StocksScene implements SceneView {
         var confirm = Terminal.button(context, strings.get("stocks.confirm"), true);
         foot.add(confirm).height(44);
         body.add(foot).growX().padTop(6);
-        RoundStartScene.open(context, confirm, SceneId.forName("CONFIRM"));
+        Terminal.wire(context, confirm, () -> context.open(SceneId.CONFIRM));
     }
 
     /** A terminal text field for the Coin to put on one stock. Digits only. */

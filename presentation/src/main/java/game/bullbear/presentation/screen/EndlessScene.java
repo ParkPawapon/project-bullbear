@@ -79,7 +79,7 @@ final class EndlessScene implements SceneView {
                 context,
                 finish,
                 () -> {
-                    context.session().newContract();
+                    context.session().finishPreview();
                     context.stepBackFromMonitor();
                     context.flowHome();
                 });

@@ -48,6 +48,7 @@ final class StocksScene implements SceneView {
         body.add(RoundChrome.divider(context)).growX().padTop(3).padBottom(3).row();
 
         var draft = context.session().stake();
+        var feedback = Terminal.amber(context, "", 18, PixelTheme.AMBER_DIM);
         for (StockId stock : context.catalog().stockIds()) {
             var row = new Table();
             row.defaults().left().padRight(GAP);
@@ -72,7 +73,10 @@ final class StocksScene implements SceneView {
                                     context,
                                     draft.typed(stock),
                                     StakeDraft.MAX_DIGITS,
-                                    text -> draft.type(stock, text)))
+                                    text -> {
+                                        draft.type(stock, text);
+                                        feedback.setText("");
+                                    }))
                     .width(BUY)
                     .height(44)
                     .padRight(0);
@@ -88,10 +92,21 @@ final class StocksScene implements SceneView {
                 .row();
         totals.add(Terminal.amber(context, strings.get("stocks.note"), 18, PixelTheme.AMBER_DIM))
                 .padTop(2);
+        totals.row();
+        totals.add(feedback).left();
         foot.add(totals).expandX().left();
         var confirm = Terminal.button(context, strings.get("stocks.confirm"), true);
         foot.add(confirm).height(44);
         body.add(foot).growX().padTop(6);
-        Terminal.wire(context, confirm, () -> context.open(SceneId.CONFIRM));
+        Terminal.wire(
+                context,
+                confirm,
+                () -> {
+                    if (draft.chosen(context.catalog().stockIds()).isEmpty()) {
+                        feedback.setText(strings.get("stocks.draft.required"));
+                    } else {
+                        context.open(SceneId.CONFIRM);
+                    }
+                });
     }
 }

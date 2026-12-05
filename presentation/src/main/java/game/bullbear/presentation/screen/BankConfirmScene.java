@@ -19,7 +19,16 @@ final class BankConfirmScene implements SceneView {
                 strings.get("bank.confirm.cancel"),
                 context::back,
                 strings.get("bank.confirm.bank"),
-                () -> context.replaceWithin(SceneId.BANK_DONE));
+                () -> confirm(context));
+    }
+
+    private static void confirm(SceneContext context) {
+        if (!context.session().hasDepositDraft()) {
+            context.back();
+            return;
+        }
+        context.session().commitDepositPreview();
+        context.replaceWithin(SceneId.BANK_DONE);
     }
 
     /** Names the amount typed, or the placeholder when none was. */

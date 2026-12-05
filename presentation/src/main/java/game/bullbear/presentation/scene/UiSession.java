@@ -73,9 +73,10 @@ public final class UiSession {
         return round == ROUNDS;
     }
 
-    /** Moves to the next round; after the last one a new stage starts at round 1. */
+    /** Moves to the next round and restocks the shop; after the last one a new stage starts. */
     public void nextRound() {
         round = round % ROUNDS + 1;
         stake.clear();
+        shelf.restock();
     }
 }

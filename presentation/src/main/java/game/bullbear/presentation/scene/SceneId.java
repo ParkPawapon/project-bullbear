@@ -26,7 +26,9 @@ public enum SceneId {
     /** 08 News: news.net. */
     NEWS("08", Route.NEWS),
     /** 09 Stocks: stocks.exe. */
-    STOCKS("09", Route.STOCKS);
+    STOCKS("09", Route.STOCKS),
+    /** 10 Confirm purchase. */
+    CONFIRM("10");
 
     private final String frame;
     private final Route app;

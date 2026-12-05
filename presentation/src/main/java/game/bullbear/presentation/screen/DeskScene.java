@@ -1,13 +1,18 @@
 package game.bullbear.presentation.screen;
 
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import game.bullbear.presentation.UiStrings;
 import game.bullbear.presentation.scene.DeskLayout;
 import game.bullbear.presentation.scene.DeskLayout.DeskObject;
+import game.bullbear.presentation.scene.HoverState;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.theme.Plate;
+import game.bullbear.presentation.ui.Caption;
+import game.bullbear.presentation.ui.LitRegion;
 import game.bullbear.presentation.ui.PaperTag;
 import game.bullbear.presentation.ui.TrackedLabel;
 import game.bullbear.presentation.ui.Ui;
@@ -24,8 +29,14 @@ final class DeskScene implements SceneView {
         root.addActor(context.plate(Plate.DESK));
         title(root, ui, strings.get("title"), strings.get("subtitle"));
 
+        var hover = new HoverState();
+        var lit = ui.skin().get(Plate.DESK_LIT.key(), Texture.class);
+        var caption = new Caption[1];
+        String idle = strings.get("desk.voice.back");
+
         for (DeskObject object : DeskLayout.OBJECTS) {
-            context.hotspot(root, object.box(), object.key(), () -> press(context, object));
+            var glow = new LitRegion(lit, object.box());
+            root.addActor(glow);
             var tag =
                     new PaperTag(
                             ui,
@@ -36,10 +47,50 @@ final class DeskScene implements SceneView {
                             PixelTheme.PAPER);
             var at = object.box().offset(object.tagX(), object.tagY());
             tag.setPosition(at.x(), designToStage(at.y(), tag.getHeight()));
+            context.hotspot(
+                    root,
+                    object.box(),
+                    object.key(),
+                    () -> press(context, object),
+                    on -> {
+                        if (on ? hover.enter(object.key()) : hover.exit(object.key())) {
+                            glow.setLit(on);
+                            tag.setPaper(on ? PixelTheme.PAPER_LIT : PixelTheme.PAPER);
+                            caption[0].setLine(line(strings, hover, idle));
+                        }
+                    });
             root.addActor(tag);
         }
         for (var idol : DeskLayout.idols(DeskLayout.SHOWN_IDOLS)) {
-            context.hotspot(root, idol.box(), idol.key(), () -> {});
+            var glow = new LitRegion(lit, idol.box());
+            root.addActor(glow);
+            var tag =
+                    new PaperTag(
+                            ui,
+                            strings.get("idol." + idol.key() + ".name"),
+                            strings.format(
+                                    "idol.tag.hint",
+                                    strings.get("idol." + idol.key() + ".category")),
+                            15,
+                            -2,
+                            PixelTheme.PAPER_LIT);
+            tag.setPosition(
+                    idol.box().x() + (idol.box().width() - tag.getWidth()) / 2,
+                    idol.box().stageY() + idol.box().height() + 58 - tag.getHeight());
+            tag.setVisible(false);
+            context.hotspot(
+                    root,
+                    idol.box(),
+                    idol.key(),
+                    () -> {},
+                    on -> {
+                        if (on ? hover.enter(idol.key()) : hover.exit(idol.key())) {
+                            glow.setLit(on);
+                            tag.setVisible(on);
+                            caption[0].setLine(line(strings, hover, idle));
+                        }
+                    });
+            root.addActor(tag);
         }
 
         var version =
@@ -48,7 +99,12 @@ final class DeskScene implements SceneView {
         version.setPosition(DeskLayout.VERSION_LEFT, DeskLayout.VERSION_BOTTOM);
         root.addActor(version);
 
-        context.caption(root, strings.get("desk.voice.back"));
+        caption[0] = context.caption(root, idle);
+    }
+
+    /** The voice names the lit object, or greets the player when nothing is lit. */
+    static String line(UiStrings strings, HoverState hover, String idle) {
+        return hover.current().map(key -> strings.get("desk.voice." + key)).orElse(idle);
     }
 
     private static void press(SceneContext context, DeskObject object) {

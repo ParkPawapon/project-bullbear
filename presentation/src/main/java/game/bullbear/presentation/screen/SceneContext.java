@@ -15,6 +15,8 @@ import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.theme.Plate;
 import game.bullbear.presentation.ui.Caption;
 import game.bullbear.presentation.ui.Ui;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
 
@@ -28,6 +30,7 @@ public final class SceneContext {
     private final Consumer<SceneId> open;
     private final Runnable back;
     private final Runnable exit;
+    private final List<Focusable> focusables = new ArrayList<>();
 
     SceneContext(
             Ui ui,
@@ -89,6 +92,12 @@ public final class SceneContext {
 
     /** An invisible clickable area over part of the room. */
     public Actor hotspot(Group root, Box box, String name, Runnable press) {
+        return hotspot(root, box, name, press, lit -> {});
+    }
+
+    /** A clickable area that also lights while the pointer or keyboard focus is on it. */
+    public Actor hotspot(
+            Group root, Box box, String name, Runnable press, Consumer<Boolean> hover) {
         var area = new Actor();
         area.setName(name);
         area.setBounds(box.x(), box.stageY(), box.width(), box.height());
@@ -98,9 +107,36 @@ public final class SceneContext {
                     public void clicked(InputEvent event, float x, float y) {
                         press.run();
                     }
+
+                    @Override
+                    public void enter(
+                            InputEvent event, float x, float y, int pointer, Actor fromActor) {
+                        super.enter(event, x, y, pointer, fromActor);
+                        if (pointer == -1) {
+                            hover.accept(true);
+                        }
+                    }
+
+                    @Override
+                    public void exit(
+                            InputEvent event, float x, float y, int pointer, Actor toActor) {
+                        super.exit(event, x, y, pointer, toActor);
+                        if (pointer == -1) {
+                            hover.accept(false);
+                        }
+                    }
                 });
         root.addActor(area);
+        focusables.add(new Focusable(area, press, hover));
         return area;
+    }
+
+    List<Focusable> focusables() {
+        return focusables;
+    }
+
+    void resetFocus() {
+        focusables.clear();
     }
 
     public Caption caption(Group root, String line) {

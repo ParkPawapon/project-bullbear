@@ -52,7 +52,9 @@ public enum SceneId {
     /** 16a Stage cleared: the desk. */
     CLEARED_DESK("16a"),
     /** 17 Game over: on the monitor. */
-    GAME_OVER("17");
+    GAME_OVER("17"),
+    /** 17a Game over: the desk. */
+    VOID_DESK("17a");
 
     private final String frame;
     private final Route app;

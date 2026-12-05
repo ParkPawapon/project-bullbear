@@ -1,19 +1,22 @@
 package game.bullbear.presentation.theme;
 
+import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.scenes.scene2d.ui.Label.LabelStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
-import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
-import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
+import java.util.List;
 
+/** Loads the shared fonts, the white pixel and the room plates into one owned skin. */
 public final class FoundationSkin {
+    public static final String PIXEL = "pixel";
+    private static final String FONTS = "assets/fonts/";
+
     private FoundationSkin() {}
 
-    public static Skin create() {
+    public static Skin create(List<Plate> plates) {
         var skin = new Skin();
         try {
             var pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -21,44 +24,27 @@ public final class FoundationSkin {
                 pixmap.setColor(Color.WHITE);
                 pixmap.fill();
                 var texture = new Texture(pixmap);
-                skin.add("pixel", texture);
-                skin.add("pixel", new TextureRegion(texture));
+                skin.add(PIXEL, texture);
+                skin.add(PIXEL, new TextureRegion(texture));
             } finally {
                 pixmap.dispose();
             }
-
-            addFill(skin, "panel", PixelTheme.PANEL);
-            addFill(skin, "toolbar", PixelTheme.TASKBAR);
-            addFill(skin, "border", PixelTheme.BORDER);
-            addFill(skin, "accent", PixelTheme.ACCENT);
-            addFill(skin, "muted", PixelTheme.MUTED);
-            addFill(skin, "button", PixelTheme.SURFACE);
-            addFill(skin, "hover", PixelTheme.SURFACE_HOVER);
-            addFill(skin, "pressed", PixelTheme.BACKGROUND);
-
-            var font = new BitmapFont();
-            skin.add("font", font);
-            font.getRegion()
-                    .getTexture()
-                    .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
-            skin.add("default", new LabelStyle(font, new Color(PixelTheme.TEXT)));
-            skin.add("muted", new LabelStyle(font, new Color(PixelTheme.MUTED)));
-            skin.add("status", new LabelStyle(font, new Color(PixelTheme.WARNING)));
-
-            var button =
-                    new TextButtonStyle(
-                            skin.getDrawable("button"), skin.getDrawable("pressed"), null, font);
-            button.over = skin.getDrawable("hover");
-            button.focused = skin.getDrawable("accent");
-            button.checkedFocused = button.focused;
-            button.focusedFontColor = new Color(PixelTheme.PANEL);
-            button.checkedFocusedFontColor = button.focusedFontColor;
-            button.fontColor = new Color(PixelTheme.TEXT);
-            button.overFontColor = button.fontColor;
-            button.downFontColor = button.fontColor;
-            button.disabled = skin.getDrawable("toolbar");
-            button.disabledFontColor = new Color(PixelTheme.MUTED);
-            skin.add("default", button);
+            for (FontFamily family : FontFamily.values()) {
+                for (int size : family.sizes()) {
+                    String name = family.fontName(size);
+                    var font = new BitmapFont(Gdx.files.classpath(FONTS + name + ".fnt"));
+                    skin.add(name, font);
+                    font.setUseIntegerPositions(false);
+                    font.getRegion()
+                            .getTexture()
+                            .setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+                }
+            }
+            for (Plate plate : plates) {
+                var texture = new Texture(Gdx.files.classpath(plate.path()));
+                texture.setFilter(plate.filter(), plate.filter());
+                skin.add(plate.key(), texture);
+            }
             return skin;
         } catch (RuntimeException | Error failure) {
             try {
@@ -68,9 +54,5 @@ public final class FoundationSkin {
             }
             throw failure;
         }
-    }
-
-    private static void addFill(Skin skin, String name, int rgba) {
-        skin.add(name, skin.newDrawable("pixel", new Color(rgba)), Drawable.class);
     }
 }

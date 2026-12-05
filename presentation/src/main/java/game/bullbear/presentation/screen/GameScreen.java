@@ -1,0 +1,167 @@
+package game.bullbear.presentation.screen;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input.Keys;
+import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Group;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.scenes.scene2d.InputListener;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.utils.ScreenUtils;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import game.bullbear.application.catalog.GameDesignCatalog;
+import game.bullbear.presentation.UiStrings;
+import game.bullbear.presentation.scene.SceneFlow;
+import game.bullbear.presentation.scene.SceneId;
+import game.bullbear.presentation.theme.PixelTheme;
+import game.bullbear.presentation.ui.Ui;
+import java.util.EnumMap;
+import java.util.Map;
+
+/** The one screen: a fixed 1280 × 720 stage that shows the current scene. */
+public final class GameScreen extends ScreenAdapter {
+    private final Stage stage;
+    private final Color background = PixelTheme.background();
+    private final SceneFlow flow = new SceneFlow(SceneId.DESK);
+    private final Map<SceneId, SceneView> scenes = new EnumMap<>(SceneId.class);
+    private final Group layer = new Group();
+    private final SceneContext context;
+    private boolean disposed;
+
+    public GameScreen(Skin skin, UiStrings strings, GameDesignCatalog catalog, String version) {
+        stage = new Stage(new FitViewport(PixelTheme.CANVAS_WIDTH, PixelTheme.CANVAS_HEIGHT));
+        try {
+            context =
+                    new SceneContext(
+                            new Ui(skin),
+                            strings,
+                            flow,
+                            catalog,
+                            version,
+                            this::open,
+                            this::back,
+                            () -> Gdx.app.exit());
+            register();
+            stage.addActor(layer);
+            showCurrent();
+            bindKeyboard();
+        } catch (RuntimeException | Error failure) {
+            try {
+                dispose();
+            } catch (RuntimeException | Error cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
+    }
+
+    private void register() {
+        scenes.put(SceneId.DESK, new DeskScene());
+        for (SceneId scene : SceneId.values()) {
+            if (!scenes.containsKey(scene)) {
+                throw new IllegalStateException("No view for scene " + scene);
+            }
+        }
+    }
+
+    private void open(SceneId scene) {
+        flow.open(scene);
+        showCurrent();
+    }
+
+    private void back() {
+        flow.back();
+        showCurrent();
+    }
+
+    private void showCurrent() {
+        stage.setKeyboardFocus(null);
+        stage.setScrollFocus(null);
+        layer.clearChildren();
+        layer.setSize(PixelTheme.CANVAS_WIDTH, PixelTheme.CANVAS_HEIGHT);
+        scenes.get(flow.current()).build(layer, context);
+    }
+
+    SceneId current() {
+        return flow.current();
+    }
+
+    /** Shows a scene directly, without a way back to the one before it. */
+    void display(SceneId scene) {
+        flow.replace(scene);
+        showCurrent();
+    }
+
+    private void bindKeyboard() {
+        stage.addListener(
+                new InputListener() {
+                    @Override
+                    public boolean keyDown(InputEvent event, int keycode) {
+                        if (keycode == Keys.ESCAPE && !flow.atHome()) {
+                            back();
+                            return true;
+                        }
+                        return false;
+                    }
+                });
+    }
+
+    /** Builds every scene through the same views the player reaches, then returns home. */
+    public void verifyNavigation() {
+        for (int pass = 0; pass < 2; pass++) {
+            for (SceneId scene : SceneId.values()) {
+                display(scene);
+                stage.act(0);
+                if (!layer.hasChildren()) {
+                    throw new IllegalStateException("Scene " + scene + " drew nothing");
+                }
+            }
+        }
+        flow.home();
+        showCurrent();
+        if (Gdx.input.getInputProcessor() != stage) {
+            throw new IllegalStateException("Game input processor detached");
+        }
+    }
+
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(stage);
+    }
+
+    @Override
+    public void render(float delta) {
+        ScreenUtils.clear(background);
+        stage.getViewport().apply();
+        stage.act(delta);
+        stage.draw();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        if (width > 0 && height > 0) {
+            stage.getViewport().update(width, height, true);
+        }
+    }
+
+    @Override
+    public void hide() {
+        if (Gdx.input.getInputProcessor() == stage) {
+            Gdx.input.setInputProcessor(null);
+        }
+    }
+
+    @Override
+    public void dispose() {
+        if (!disposed) {
+            disposed = true;
+            try {
+                hide();
+            } finally {
+                stage.dispose();
+            }
+        }
+    }
+}

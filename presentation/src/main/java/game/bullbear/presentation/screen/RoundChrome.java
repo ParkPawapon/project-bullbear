@@ -142,8 +142,12 @@ final class RoundChrome {
 
     /** A label, a dotted leader and a value on one line, as the terminal's ledgers print. */
     static Table leader(SceneContext context, String label, String value, float size) {
+        return leader(context, label, value, size, PixelTheme.AMBER);
+    }
+
+    static Table leader(SceneContext context, String label, String value, float size, int rgba) {
         var line = new Table();
-        line.add(Terminal.amber(context, label, size, PixelTheme.AMBER)).left().padRight(6);
+        line.add(Terminal.amber(context, label, size, rgba)).left().padRight(6);
         line.add(
                         new Dashes(
                                 context.ui().skin().getRegion(FoundationSkin.PIXEL),
@@ -155,7 +159,7 @@ final class RoundChrome {
                 .bottom()
                 .padBottom(3)
                 .minWidth(12);
-        line.add(Terminal.amber(context, value, size, PixelTheme.AMBER)).right().padLeft(6);
+        line.add(Terminal.amber(context, value, size, rgba)).right().padLeft(6);
         return line;
     }
 

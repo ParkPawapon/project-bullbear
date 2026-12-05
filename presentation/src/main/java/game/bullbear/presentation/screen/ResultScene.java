@@ -107,7 +107,7 @@ final class ResultScene implements SceneView {
                     next,
                     () -> {
                         context.session().nextRound();
-                        context.open(SceneId.ROUND_START);
+                        context.open(context.session().roundOpens());
                     });
         }
     }

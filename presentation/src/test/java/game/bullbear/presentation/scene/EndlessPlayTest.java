@@ -23,7 +23,7 @@ class EndlessPlayTest {
     @Test
     void endlessStagesAreClearedNotWonAgain() {
         assertEquals(SceneId.CLEARED, StageOutcome.MET.closes(UiSession.STAGES + 1));
-        assertEquals(SceneId.GAME_OVER, StageOutcome.SHORT.closes(UiSession.STAGES + 1));
+        assertEquals(SceneId.PAID_DESK, StageOutcome.SHORT.closes(UiSession.STAGES + 1));
         assertEquals("19", SceneId.ENDLESS.frame());
     }
 

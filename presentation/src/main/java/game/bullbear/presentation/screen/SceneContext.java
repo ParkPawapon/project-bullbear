@@ -99,6 +99,12 @@ public final class SceneContext {
         replace(scene);
     }
 
+    /** Starts again from the desk and opens {@code scene}, so back leads to the desk. */
+    public void restart(SceneId scene) {
+        flow.home();
+        open.accept(Objects.requireNonNull(scene, "scene"));
+    }
+
     /** Returns to the desk and forgets the way back, as after leaving the room. */
     public void flowHome() {
         flow.home();

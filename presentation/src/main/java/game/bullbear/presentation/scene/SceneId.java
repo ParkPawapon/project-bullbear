@@ -24,7 +24,9 @@ public enum SceneId {
     /** 07 Round start: interest paid before the news. */
     ROUND_START("07"),
     /** 08 News: news.net. */
-    NEWS("08", Route.NEWS);
+    NEWS("08", Route.NEWS),
+    /** 09 Stocks: stocks.exe. */
+    STOCKS("09", Route.STOCKS);
 
     private final String frame;
     private final Route app;
@@ -41,6 +43,16 @@ public enum SceneId {
     /** The terminal app this scene is, if any, for the taskbar. */
     public Optional<Route> app() {
         return Optional.ofNullable(app);
+    }
+
+    /** A scene by its enum name, for buttons whose target arrives in a later frame. */
+    public static Optional<SceneId> forName(String name) {
+        for (SceneId scene : values()) {
+            if (scene.name().equals(name)) {
+                return Optional.of(scene);
+            }
+        }
+        return Optional.empty();
     }
 
     /** The scene that opens a terminal app from the taskbar, once it exists. */

@@ -3,7 +3,9 @@ package game.bullbear.presentation.scene;
 /** One scene per frame of the Bullbear scene map. */
 public enum SceneId {
     /** 01 The desk: home. */
-    DESK("01");
+    DESK("01"),
+    /** 02 At the monitor: the terminal's title screen. */
+    MONITOR("02");
 
     private final String frame;
 

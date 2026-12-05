@@ -87,6 +87,37 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.GAME_OVER, new MomentScreenScene(StageMoment.VOID));
         scenes.put(SceneId.VICTORY, new MomentScreenScene(StageMoment.PAID));
         scenes.put(
+                SceneId.PAID_DESK,
+                new MomentDeskScene(
+                        StageMoment.PAID,
+                        Plate.DESK_PAID,
+                        440,
+                        List.of(
+                                new MomentDeskScene.Choice(
+                                        "moment.replay",
+                                        PixelTheme.INK_HEAVY,
+                                        0,
+                                        context -> context.open(SceneId.VICTORY)),
+                                new MomentDeskScene.Choice(
+                                        "moment.paid.finish",
+                                        PixelTheme.INK_HEAVY,
+                                        0,
+                                        context -> {
+                                            context.session().newContract();
+                                            context.flowHome();
+                                        }),
+                                new MomentDeskScene.Choice(
+                                        "moment.paid.keep",
+                                        PixelTheme.SEAL,
+                                        -1.5f,
+                                        context ->
+                                                SceneId.forName("ENDLESS")
+                                                        .ifPresent(
+                                                                scene -> {
+                                                                    context.session().nextStage();
+                                                                    context.restart(scene);
+                                                                })))));
+        scenes.put(
                 SceneId.VOID_DESK,
                 new MomentDeskScene(
                         StageMoment.VOID,

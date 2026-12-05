@@ -30,7 +30,7 @@ Local `logs/` contains rotating UTF-8 logs and at most one `last-crash.txt` per 
 
 ### Design assets
 
-The room is drawn by `tools/plates/DeskRoom.dc.html`, the shared room part of the design canvas. `tools/render_plates.py FONT_DIR OUTPUT_DIR` expands it for each desk state and renders the PNG plates with headless Chrome. `tools/bake_fonts.py FONT_DIR OUTPUT_DIR` bakes the three typefaces into BMFont files at twice their logical size with Pillow, and draws the triangles, dot and arrows the fonts lack. FONT_DIR holds the TTF files listed in the [third-party notices](../../THIRD_PARTY_NOTICES.md). Copy only the outputs a scene uses into `presentation/src/main/resources/assets/`.
+The room is drawn by `tools/plates/DeskRoom.dc.html`, the shared room part of the design canvas. `tools/render_plates.py FONT_DIR OUTPUT_DIR` expands it for each desk state and renders the PNG plates with headless Chrome; pass `--lens chunky` or `--lens off` for the other lens sets. `tools/bake_fonts.py FONT_DIR OUTPUT_DIR` bakes the three typefaces into BMFont files at twice their logical size with Pillow, and draws the triangles, dot and arrows the fonts lack. FONT_DIR holds the TTF files listed in the [third-party notices](../../THIRD_PARTY_NOTICES.md). Copy only the outputs a scene uses into `presentation/src/main/resources/assets/`.
 
 ## Security and dependency changes
 

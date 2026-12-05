@@ -32,7 +32,9 @@ public enum SceneId {
     /** 11 Market reveal. */
     REVEAL("11"),
     /** 12 Round result. */
-    RESULT("12");
+    RESULT("12"),
+    /** 12a Round result: round 3, which closes the stage. */
+    RESULT_FINAL("12a");
 
     private final String frame;
     private final Route app;

@@ -72,7 +72,8 @@ public final class GameScreen extends ScreenAdapter {
         scenes.put(SceneId.STOCKS, new StocksScene());
         scenes.put(SceneId.CONFIRM, new ConfirmScene());
         scenes.put(SceneId.REVEAL, new RevealScene());
-        scenes.put(SceneId.RESULT, new ResultScene());
+        scenes.put(SceneId.RESULT, new ResultScene(false));
+        scenes.put(SceneId.RESULT_FINAL, new ResultScene(true));
         for (SceneId scene : SceneId.values()) {
             if (!scenes.containsKey(scene)) {
                 throw new IllegalStateException("No view for scene " + scene);

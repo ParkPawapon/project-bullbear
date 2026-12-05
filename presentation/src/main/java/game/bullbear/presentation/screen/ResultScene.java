@@ -15,11 +15,25 @@ final class ResultScene implements SceneView {
 
     private static final float COLUMN = (Terminal.SCREEN.width() - 20 - 4 - 24 - 12) / 2;
 
+    private final boolean finalRound;
+
+    /** {@code finalRound}: the stage's third round, whose result closes the stage (12a). */
+    ResultScene(boolean finalRound) {
+        this.finalRound = finalRound;
+    }
+
     @Override
     public void build(Group root, SceneContext context) {
         var strings = context.strings();
+        String variant = finalRound ? ".final" : "";
         var window =
-                RoundChrome.open(root, context, strings.get("result.window"), null, "result.voice");
+                RoundChrome.open(
+                        root,
+                        context,
+                        strings.get("result.window"),
+                        null,
+                        "result.voice" + variant,
+                        strings.get(finalRound ? "round.label.final" : "round.label"));
         var body = window.body();
         body.pad(10, 12, 10, 12);
 
@@ -78,20 +92,24 @@ final class ResultScene implements SceneView {
                 .left();
         var bank = Terminal.button(context, strings.get("result.bank"), false);
         var shop = Terminal.button(context, strings.get("result.shop"), false);
-        var next = Terminal.button(context, strings.get("result.next"), true);
+        var next = Terminal.button(context, strings.get("result.next" + variant), true);
         foot.add(bank).height(44).padRight(8);
         foot.add(shop).height(44).padRight(8);
         foot.add(next).height(44);
         body.add(foot).growX().padTop(6);
         RoundStartScene.open(context, bank, SceneId.forApp(Route.BANK));
         RoundStartScene.open(context, shop, SceneId.forApp(Route.SHOP));
-        Terminal.wire(
-                context,
-                next,
-                () -> {
-                    context.session().nextRound();
-                    context.open(SceneId.ROUND_START);
-                });
+        if (finalRound) {
+            RoundStartScene.open(context, next, SceneId.forName("STAGE_REVIEW"));
+        } else {
+            Terminal.wire(
+                    context,
+                    next,
+                    () -> {
+                        context.session().nextRound();
+                        context.open(SceneId.ROUND_START);
+                    });
+        }
     }
 
     private static Table column(SceneContext context, String title) {

@@ -7,7 +7,9 @@ public enum SceneId {
     /** 02 At the monitor: the terminal's title screen. */
     MONITOR("02"),
     /** 02a Sign a new contract? */
-    NEW_CONTRACT("02a");
+    NEW_CONTRACT("02a"),
+    /** 03 Ledger: settings. */
+    LEDGER("03");
 
     private final String frame;
 

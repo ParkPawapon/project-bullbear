@@ -8,7 +8,6 @@ Use Temurin Java 21 and the repository wrapper. Run each command from the repo r
 ./gradlew clean check build :desktop:installDist
 ./gradlew check --configuration-cache
 ./gradlew :desktop:run --args=--smoke-test
-./gradlew :desktop:run --args=--thai-preview
 ./gradlew :desktop:run --args=--diagnostics
 python .github/scripts/audit_dependencies.py
 ```
@@ -25,15 +24,13 @@ The first launch creates `settings.properties` if missing. Use UTF-8, keep all s
 
 Validation errors use safe defaults for the session and preserve the original settings. Unknown formats or keys are rejected. Writes use an atomic sibling replacement. On a filesystem that cannot commit that operation, the last good target remains and the write reports failure. Direct links at the app-managed directory or settings file are rejected. Parent directories supplied by the OS are trusted. The settings file is the versioning fixture for future format readers.
 
-The runtime owns one stage and the skin it borrows. The preview owns its stage and one immutable texture. The shared font, generated solid texture and private batch each have one disposal path. The logical viewport stays 1280 × 720. libGDX maps logical size to the framebuffer. The diagnostics flag samples dimensions and timing once per second.
+The runtime owns one stage and the skin it borrows. The skin owns the baked fonts, the room plates and the generated solid texture, and the stage owns its private batch; each has one disposal path. Interactive runs open full screen on the current display mode; `--smoke-test` stays windowed. The logical viewport stays 1280 × 720. libGDX maps logical size to the framebuffer. The diagnostics flag samples dimensions and timing once per second.
 
 Local `logs/` contains rotating UTF-8 logs and at most one `last-crash.txt` per state directory. Reports record exception types and bounded cause frames. Application-captured logs stay local. Review manually before sharing. Driver and JVM fatal errors can use separate platform logs.
 
-### Thai technical preview
+### Design assets
 
-The packaged PNG exercises ten fixed examples through a Noto Sans Thai Looped v2.000, libraqm and HarfBuzz pipeline. The English workspace uses its original font. The preview establishes rasterized label rendering and mark placement on checked hosts. Dynamic shaping, wrapping or Thai input require separate validation.
-
-To regenerate, use `tools/render_thai_preview.py FONT_TTF OUTPUT_PNG` with the full regular TTF from the official release and Pillow with RAQM. The generator verifies the pinned TTF SHA-256. The font itself is a generation input. [Official Noto release](https://github.com/notofonts/thai/releases/tag/NotoSansThaiLooped-v2.000)
+The room is drawn by `tools/plates/DeskRoom.dc.html`, the shared room part of the design canvas. `tools/render_plates.py FONT_DIR OUTPUT_DIR` expands it for each desk state and renders the PNG plates with headless Chrome. `tools/bake_fonts.py FONT_DIR OUTPUT_DIR` bakes the three typefaces into BMFont files at twice their logical size with Pillow, and draws the triangles, dot and arrows the fonts lack. FONT_DIR holds the TTF files listed in the [third-party notices](../../THIRD_PARTY_NOTICES.md). Copy only the outputs a scene uses into `presentation/src/main/resources/assets/`.
 
 ## Security and dependency changes
 

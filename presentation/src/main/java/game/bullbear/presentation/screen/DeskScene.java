@@ -3,6 +3,7 @@ package game.bullbear.presentation.screen;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
+import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import game.bullbear.presentation.UiStrings;
 import game.bullbear.presentation.scene.DeskLayout;
 import game.bullbear.presentation.scene.DeskLayout.DeskObject;
@@ -37,7 +38,7 @@ final class DeskScene implements SceneView {
      * Draws the desk. A panel opened from the desk passes the line the voice says while it is open;
      * {@code null} keeps the desk's own lines.
      */
-    static void draw(Group root, SceneContext context, String panelLine) {
+    static Image draw(Group root, SceneContext context, String panelLine) {
         var ui = context.ui();
         var strings = context.strings();
         var session = context.session();
@@ -139,6 +140,7 @@ final class DeskScene implements SceneView {
                     caption[0].setLine(strings.get("desk.voice.push"));
                     Camera.pushIn(plate, overlay, () -> context.open(SceneId.MONITOR));
                 };
+        return plate;
     }
 
     /** The voice names the lit object, or greets the player when nothing is lit. */

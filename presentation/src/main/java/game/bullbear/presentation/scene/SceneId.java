@@ -11,7 +11,9 @@ public enum SceneId {
     /** 03 Ledger: settings. */
     LEDGER("03"),
     /** 04 Contract: how to play. */
-    TERMS("04");
+    TERMS("04"),
+    /** 05 Charm idol. */
+    IDOL("05");
 
     private final String frame;
 

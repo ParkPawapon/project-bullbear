@@ -5,6 +5,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import game.bullbear.presentation.scene.SceneId;
 import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.ui.Outline;
@@ -69,7 +70,7 @@ final class NewContractScene implements SceneView {
                 sign,
                 () -> {
                     context.session().startRun();
-                    context.back();
+                    context.open(SceneId.ROUND_START);
                 });
     }
 }

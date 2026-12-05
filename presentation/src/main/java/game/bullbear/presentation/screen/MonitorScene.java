@@ -173,14 +173,11 @@ final class MonitorScene implements SceneView {
 
     private static void choose(SceneContext context, String id) {
         var session = context.session();
-        if (NEW.equals(id)) {
-            if (session.hasSave()) {
-                context.open(SceneId.NEW_CONTRACT);
-            } else {
-                // The round screens arrive later; until then signing starts the run here.
-                session.startRun();
-                context.open(SceneId.MONITOR);
-            }
+        if (NEW.equals(id) && session.hasSave()) {
+            context.open(SceneId.NEW_CONTRACT);
+            return;
         }
+        session.startRun();
+        context.open(SceneId.ROUND_START);
     }
 }

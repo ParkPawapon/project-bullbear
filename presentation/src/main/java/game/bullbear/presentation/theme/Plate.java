@@ -1,6 +1,7 @@
 package game.bullbear.presentation.theme;
 
 import com.badlogic.gdx.graphics.Texture.TextureFilter;
+import game.bullbear.presentation.scene.Lens;
 import java.util.Locale;
 
 /** A picture of the room or a part of it, rendered from the design by tools/render_plates.py. */
@@ -21,30 +22,47 @@ public enum Plate {
     /** In front of the monitor before any run: no idol beside it. */
     MONITOR_EMPTY("monitor-c0"),
     /** Scanlines, tube shading and the bezel lip over the 680 × 500 screen, at 2x. */
-    CRT_GLASS("crt-glass", TextureFilter.Linear);
+    CRT_GLASS("crt-glass", false);
 
     private final String file;
-    private final TextureFilter filter;
+    private final boolean lensed;
 
     Plate(String file) {
-        // The dithered lens is drawn in whole 1x cells, so it scales without smoothing.
-        this(file, TextureFilter.Nearest);
+        this(file, true);
     }
 
-    Plate(String file, TextureFilter filter) {
+    Plate(String file, boolean lensed) {
         this.file = file;
-        this.filter = filter;
+        this.lensed = lensed;
+    }
+
+    /** Whether the room's lens filter changes this picture; the glass is not part of the room. */
+    public boolean lensed() {
+        return lensed;
     }
 
     public String key() {
-        return "plate." + name().toLowerCase(Locale.ROOT);
+        return key(Lens.FINE);
+    }
+
+    public String key(Lens lens) {
+        return "plate." + name().toLowerCase(Locale.ROOT) + (lensed ? lens.suffix() : "");
     }
 
     public String path() {
-        return "assets/plates/" + file + ".png";
+        return path(Lens.FINE);
+    }
+
+    public String path(Lens lens) {
+        return "assets/plates/" + file + (lensed ? lens.suffix() : "") + ".png";
     }
 
     public TextureFilter filter() {
-        return filter;
+        return filter(Lens.FINE);
+    }
+
+    /** Dithered plates are drawn in whole 1x cells, so they scale without smoothing. */
+    public TextureFilter filter(Lens lens) {
+        return lensed && lens.dithered() ? TextureFilter.Nearest : TextureFilter.Linear;
     }
 }

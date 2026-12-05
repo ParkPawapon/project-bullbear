@@ -143,6 +143,8 @@ final class DeskScene implements SceneView {
             context.exit();
         } else if (object == DeskLayout.LEDGER) {
             context.open(SceneId.LEDGER);
+        } else if (object == DeskLayout.CONTRACT) {
+            context.open(SceneId.TERMS);
         }
     }
 

@@ -7,6 +7,19 @@ package game.bullbear.presentation.scene;
 public final class UiSession {
     private final LedgerSettings settings = new LedgerSettings();
     private boolean runStarted;
+    private String idol = DeskLayout.IDOLS.getFirst().key();
+
+    /** The idol the player last picked up, shown by the charm panel. */
+    public String idol() {
+        return idol;
+    }
+
+    public void pickUp(String key) {
+        if (DeskLayout.IDOLS.stream().noneMatch(candidate -> candidate.key().equals(key))) {
+            throw new IllegalArgumentException("Unknown idol " + key);
+        }
+        idol = key;
+    }
 
     public LedgerSettings settings() {
         return settings;

@@ -4,10 +4,10 @@
 
 | ID | Design requirement | Evidence or future owner |
 |---|---|---|
-| GD-01 | Read news and buy stocks without short-selling | Documented. Investment use case and domain validation later. |
+| GD-01 | Read news and buy stocks without short-selling | Phase 05 headless planning, positive allocation and active commitment. Desktop integration remains later. |
 | GD-02 | Meet the monetary goal within three investment selections per stage | Documented. Progression later. |
 | GD-03 | Increase the goal each stage | Documented. Progression later. |
-| GD-04 | Award special currency when the player profits | Documented. Settlement and charm economy later. |
+| GD-04 | Award special currency when the player profits | Phase 05 awards on positive settled net profit. Economy tuning remains later. |
 | GD-05 | Win at stage seven with optional endless continuation | Documented. Progression later. |
 | GD-06 | Provide five stocks | `StockId` and catalog. Working identifiers are Stable, Growth, Volatile, Follower, and Wildcard. |
 | GD-07 | Random stock movement with directional probability influenced by news | Phase 04 submits signed influence to the Phase 03 market for all five stocks. |
@@ -28,8 +28,8 @@
 | GD-22 | Credit interest to the wallet | Documented. Economy later. |
 | GD-23 | Cap interest and grant a small minimum income per round | Documented. Amounts and formula are open. |
 | GD-24 | Start with an open Coin amount and keep allocations within the wallet | Documented. Economy and validation later. |
-| GD-25 | Show all five stock movements when confirming an investment | Phase 03 produces five aligned movements. Confirmation, settlement and presentation integration follow in Phase 05. |
-| GD-26 | Show money returned or lost and special currency awarded, then replenish the shop | Documented. Settlement, results and shop later. |
+| GD-25 | Show all five stock movements when confirming an investment | Phase 05 returns the five accepted effective moves after an actual headless settlement. Desktop presentation remains later. |
+| GD-26 | Show money returned or lost and special currency awarded, then replenish the shop | Phase 05 exposes the reconciled result and rotates the supplied catalog. Production offer definitions and purchases remain Phase 07. |
 | GD-27 | Choose whether to deposit or retain cash before the next interest payment | Documented. Bank and round orchestration later. |
 | GD-28 | Compare bank to goal at three rounds. Advance with charms on success or restart after failure. | Documented. Progression and economy later. |
 | GD-29 | Boss-stage rule variants | Optional idea, deferred. |

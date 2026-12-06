@@ -43,3 +43,9 @@ News visibility filters only the player snapshot. Trusted round entries retain e
 - The news edition freezes all claims, authenticity and signed influences against the same prepared market context. One trusted owner publishes the accepted market and authorized news history together.
 - The market owns its fundamental event. News can report it with zero additional influence, while independent primary claims retain one operative influence each.
 - Access is read from the existing owner or configured fixture and captured at isolated resolution. Historical accuracy counts only authorized independent observations. See the [news architecture](news-intelligence.md) and its financial handoff.
+
+## Phase 05 investment decisions
+
+- `GameSession` is the active command and read owner. It locks the stake through `GameRun`, prepares a detached accepted `NewsRoundSession` and the safe result, then applies the validated financial transition. Installation of the accepted references takes place under the same monitor. A failed operation preserves the commitment and accepted state, so a retry uses the same input.
+- Whole-Coin payout rounds once across the portfolio. Residual Coin is assigned by remainder and canonical StockId order. Net settled profit is the only reward input. Exact zero market return maps to `FLAT`.
+- Configured shop offers use a separate namespace and become visible at settlement. Existing blank shops remain unavailable until the composition supplies valid definitions. Later entry income and charm effects remain at the trusted owner boundary. [Investment architecture](investment-settlement.md) · [Decisions and handoff](../design/phase-05-investment-decisions.md)

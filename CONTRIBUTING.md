@@ -1,8 +1,10 @@
 # Contributing to Bullbear
 
-Use a two-letter work code and three digits for feature branches, such as `BE001` for domain/application, `FE001` for presentation, `DE001` for desktop, `CI001` for CI and delivery, `SE001` for security, or `DO001` for documentation. Increment each prefix independently and choose the code that describes the work.
+Use a two-letter work code and three digits for work branches, such as `BE001` for domain/application, `FE001` for presentation, `DE001` for desktop, `CI001` for CI and delivery, `SE001` for security, or `DO001` for documentation. Increment each prefix independently and choose the code that describes the work.
 
-Use Conventional Commit subjects for every commit. Examples include `feat(navigation): add the bank route`, `fix(desktop): handle invalid options`, and `docs(readme): clarify Java prerequisites`. The contribution check reads each subject in the PR and validates its branch code.
+For phase work, you can instead use `feature/phase-NN-topic`, where `NN` is exactly two digits and `topic` contains lowercase ASCII letters or digits separated by single hyphens. For example, use `feature/phase-06-banking-economy` or `feature/phase-07-charm-shop`. Both branch formats follow the same pull request, review, and CI requirements.
+
+Use Conventional Commit subjects for every commit. Examples include `feat(navigation): add the bank route`, `fix(desktop): handle invalid options`, and `docs(readme): clarify Java prerequisites`. The contribution check reads each subject in the PR and validates its branch name.
 
 ## Protected main
 

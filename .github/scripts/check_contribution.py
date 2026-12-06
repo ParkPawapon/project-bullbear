@@ -7,7 +7,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-BRANCH = re.compile(r"[A-Z]{2}[0-9]{3}")
+BRANCH = re.compile(r"(?:[A-Z]{2}[0-9]{3}|feature/phase-[0-9]{2}-[a-z0-9]+(?:-[a-z0-9]+)*)")
 SHA = re.compile(r"[0-9a-f]{40}")
 SUBJECT = re.compile(
     r"(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)"
@@ -23,7 +23,7 @@ def main() -> int:
     head_sha = pull_request["head"]["sha"]
 
     if not BRANCH.fullmatch(branch):
-        print("Use two uppercase letters followed by three digits, such as CI001.")
+        print("Use a coded branch such as CI001 or a phase branch such as feature/phase-06-banking-economy.")
         return 1
     if not SHA.fullmatch(base_sha) or not SHA.fullmatch(head_sha):
         print("The pull request event contains an invalid Git revision.")
@@ -42,7 +42,7 @@ def main() -> int:
         print("Use a Conventional Commit subject such as fix(desktop): correct startup.")
         return 1
 
-    print(f"Validated the coded branch name and {len(subjects)} commit subject(s).")
+    print(f"Validated the branch name and {len(subjects)} commit subject(s).")
     return 0
 
 

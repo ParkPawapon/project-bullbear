@@ -96,6 +96,16 @@ public final class NewsRoundSession {
         this.accepted = new Accepted(market.initial(runId), NewsHistory.empty());
     }
 
+    private NewsRoundSession(NewsRoundSession previous, Accepted next) {
+        rules = previous.rules;
+        news = previous.news;
+        market = previous.market;
+        newsDraws = previous.newsDraws;
+        marketDraws = previous.marketDraws;
+        entitlements = previous.entitlements;
+        accepted = next;
+    }
+
     public synchronized void prepare(RoundKey key) {
         if (prepared != null && prepared.edition().key().equals(key)) {
             return;
@@ -144,6 +154,18 @@ public final class NewsRoundSession {
     }
 
     public synchronized MarketSnapshot accept(Proposal proposal) {
+        accepted = validateAcceptance(proposal);
+        prepared = null;
+        resolved = null;
+        return accepted.market().snapshot();
+    }
+
+    /** Stages an accepted successor without publishing observations or mutating this owner. */
+    public synchronized NewsRoundSession afterAcceptance(Proposal proposal) {
+        return new NewsRoundSession(this, validateAcceptance(proposal));
+    }
+
+    private Accepted validateAcceptance(Proposal proposal) {
         if (proposal == null || proposal != resolved || proposal.prepared != prepared) {
             throw unavailable();
         }
@@ -154,10 +176,7 @@ public final class NewsRoundSession {
                                 prepared.edition(),
                                 proposal.authorized,
                                 rules.settings().historyCapacity());
-        accepted = new Accepted(nextMarket, nextHistory);
-        prepared = null;
-        resolved = null;
-        return nextMarket.snapshot();
+        return new Accepted(nextMarket, nextHistory);
     }
 
     public synchronized MarketSnapshot marketView() {
@@ -167,6 +186,10 @@ public final class NewsRoundSession {
     public synchronized NewsView.History history(Language language) {
         Objects.requireNonNull(language);
         return accepted.news().project(language);
+    }
+
+    public synchronized NewsView.AcceptedEdition latestObservation(Language language) {
+        return accepted.news().latest(Objects.requireNonNull(language));
     }
 
     synchronized NewsEdition edition(RoundKey key) {

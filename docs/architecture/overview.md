@@ -19,4 +19,6 @@ Phase 03 freezes a round's mood, noise and optional event before resolving five 
 
 Phase 04 freezes fictional news and truth in `domain.news`, and `application.news` projects authorized claims and accepts headless market and news state together. Its only use of the financial run is to read current source access when a trusted coordinator supplies it.
 
+Phase 05 connects the active headless `GameSession` to the frozen market and news. It locks the portfolio once and publishes the financial result, market, authorized history and any configured shop rotation together. [Investment and settlement](investment-settlement.md)
+
 [Module and shell diagrams](diagrams.md) · [Domain model and sequence](domain-model.md) · [Market simulation](market-simulation.md) · [News intelligence](news-intelligence.md) · [Run state machine](game-state-machine.md) · [Architecture decisions](decisions.md)

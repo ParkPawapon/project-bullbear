@@ -83,4 +83,8 @@ final class NewsHistory {
                 editions.stream().map(e -> e.project(language)).toList(),
                 NewsRules.SOURCES.stream().map(reputation::get).toList());
     }
+
+    NewsView.AcceptedEdition latest(Language language) {
+        return editions.getLast().project(language);
+    }
 }

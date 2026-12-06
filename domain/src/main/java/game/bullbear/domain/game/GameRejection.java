@@ -4,7 +4,7 @@ package game.bullbear.domain.game;
 public final class GameRejection extends IllegalStateException {
     private final Reason reason;
 
-    GameRejection(Reason reason) {
+    public GameRejection(Reason reason) {
         super(reason.name());
         this.reason = reason;
     }
@@ -18,6 +18,9 @@ public final class GameRejection extends IllegalStateException {
         STALE_INPUT,
         INSUFFICIENT_COIN,
         INVENTORY_FULL,
-        DUPLICATE_CHARM
+        DUPLICATE_CHARM,
+        INVALID_ALLOCATION,
+        NUMERICAL_LIMIT,
+        SETTLEMENT_UNAVAILABLE
     }
 }

@@ -109,3 +109,7 @@ Run the `:domain:test` and `:application:test` tasks for the headless run, econo
 ## Phase 04 news intelligence
 
 The headless engine generates bilingual fictional news and applies the full edition's operative influences to the seeded stock market. Run `clean check` for the deterministic news, access and market tests. [Architecture](docs/architecture/news-intelligence.md) · [Design](docs/design/phase-04-news-design-addendum.md) · [Verification and experiment commands](docs/engineering/phase-04-evidence.md)
+
+## Phase 05 investment and settlement
+
+The headless `GameSession` validates a portfolio, locks the stake, resolves the frozen market and news, and settles whole-Coin returns once. The desktop preview uses its existing sample flow. Run `:domain:test :application:test` for portfolio arithmetic, failure handling and full headless round tests. [Architecture](docs/architecture/investment-settlement.md) · [Design decisions](docs/design/phase-05-investment-decisions.md) · [Verification](docs/engineering/phase-05-evidence.md)

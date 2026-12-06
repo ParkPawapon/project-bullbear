@@ -40,7 +40,8 @@ public final class Investment {
 
     public enum Movement {
         UP,
-        DOWN
+        DOWN,
+        FLAT
     }
 
     public record Settlement(

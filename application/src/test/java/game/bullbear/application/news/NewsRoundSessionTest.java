@@ -290,6 +290,32 @@ final class NewsRoundSessionTest {
     }
 
     @Test
+    void detachedAcceptancePreservesTheLiveOwnerUntilItsSuccessorIsChosen() {
+        var owner = new NewsRoundSession(RUN, 42, gameRules(INITIAL), MARKET, RULES);
+        var foreign = new NewsRoundSession(RUN, 42, gameRules(INITIAL), MARKET, RULES);
+        var key = key(1);
+        owner.prepare(key);
+        foreign.prepare(key);
+        var originalMarket = owner.marketView();
+        var originalHistory = owner.history(EN);
+        assertThrows(
+                IllegalArgumentException.class, () -> owner.afterAcceptance(foreign.resolve(key)));
+        var proposal = owner.resolve(key);
+        var successor = owner.afterAcceptance(proposal);
+        assertSame(originalMarket, owner.marketView());
+        assertEquals(originalHistory, owner.history(EN));
+        assertEquals(1, successor.marketView().sequence());
+        assertEquals(successor.history(EN).editions().getLast(), successor.latestObservation(EN));
+        assertThrows(IllegalArgumentException.class, () -> successor.afterAcceptance(proposal));
+        assertEquals(successor.marketView(), owner.afterAcceptance(proposal).marketView());
+        successor.prepare(key(2));
+        var next = successor.afterAcceptance(successor.resolve(key(2)));
+        assertEquals(2, next.marketView().sequence());
+        assertEquals(2, next.history(EN).editions().size());
+        assertEquals(1, successor.marketView().sequence());
+    }
+
+    @Test
     void realMarketNumericalFailurePreservesFrozenEditionAndAcceptedNews() {
         var original = MARKET.settings();
         var settings =

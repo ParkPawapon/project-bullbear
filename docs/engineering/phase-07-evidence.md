@@ -6,6 +6,8 @@ The two original Phase 07 commits were replayed on main at 82ed6e7. The shop use
 
 The original branch evidence below describes the earlier base. Catalog tuning, campaign balance and connecting the desktop preview to the live session remain open.
 
+The integration candidate, including the UI fixes from PR #80, passed all 448 tests and the Gradle architecture, coverage, formatting and static analysis gates on Windows x64 with Temurin 21.0.12. The desktop launcher smoke printed FOUNDATION_SMOKE_OK. GAME_DESIGN.md matched the original SHA-256.
+
 ## Original branch evidence
 
 **Partial delivery** · Windows x64 · 2026-12-07 (Asia/Bangkok)

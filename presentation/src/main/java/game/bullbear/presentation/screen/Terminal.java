@@ -163,6 +163,8 @@ final class Terminal {
         field.setMessageText(context.strings().get("value.coin"));
         field.setTextFieldFilter((text, character) -> character >= '0' && character <= '9');
         field.setMaxLength(maxDigits);
+        // Tab belongs to the screen's keyboard focus, which hands typing to the field it reaches.
+        field.setFocusTraversal(false);
         field.addListener(
                 new ChangeListener() {
                     @Override

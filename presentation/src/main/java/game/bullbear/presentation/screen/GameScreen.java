@@ -9,6 +9,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import game.bullbear.application.catalog.GameDesignCatalog;
@@ -233,14 +234,22 @@ public final class GameScreen extends ScreenAdapter {
                 });
     }
 
-    /** Moves keyboard focus through the scene's controls; focus lights them like the pointer. */
+    /**
+     * Moves keyboard focus through the scene's controls; focus lights them like the pointer. Typed
+     * keys follow it: a text field it reaches takes them, and any other control takes them away.
+     */
     void moveFocus(int step) {
-        focus.move(context.focusables(), step);
+        var targets = context.focusables();
+        focus.move(targets, step, stage.getKeyboardFocus());
+        var reached = focus.current(targets);
+        if (reached != null) {
+            stage.setKeyboardFocus(reached instanceof TextField ? reached : null);
+        }
     }
 
     /** Presses the focused control, as Enter or Space does. */
     boolean pressFocused() {
-        return focus.press(context.focusables());
+        return focus.press(context.focusables(), stage.getKeyboardFocus());
     }
 
     /** Builds every scene through the same views the player reaches, then returns home. */

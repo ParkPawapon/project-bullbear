@@ -13,8 +13,10 @@ final class LedgerScene implements SceneView {
     private static final float BOOK_WIDTH = 920;
     private static final float BOOK_HEIGHT = 540;
     private static final float PAGE_WIDTH = (BOOK_WIDTH - 32) / 2;
+
     /** The page's width inside its margins; a note longer than this wraps. */
     private static final float TEXT = PAGE_WIDTH - 60;
+
     private static final float ROW = 48;
     private static final float CHECK = 22;
     private static final float SLIDER = 200;
@@ -68,7 +70,8 @@ final class LedgerScene implements SceneView {
         var settings = context.session().settings();
         var page =
                 page(context, strings.get("ledger.settings"), strings.get("ledger.settings.note"));
-        var volume = new Table[1];
+        // The check comes first so Tab reaches sound before the volume it switches on.
+        var volume = new PaperSlider[1];
         row(
                 context,
                 page,
@@ -79,25 +82,19 @@ final class LedgerScene implements SceneView {
                         settings::sound,
                         () -> {
                             settings.toggleSound();
-                            volume[0].clearChildren();
-                            volume[0].add(volumeSlider(context)).width(SLIDER);
+                            volume[0].enable(settings.volumeEnabled());
                         }),
                 CHECK,
                 CHECK,
                 true);
-        volume[0] = new Table();
-        volume[0].add(volumeSlider(context)).width(SLIDER);
+        volume[0] =
+                Paper.slider(
+                        context, settings.volume(), settings.volumeEnabled(), settings::setVolume);
         row(context, page, strings.get("ledger.volume"), null, volume[0], SLIDER, 14, true);
         var window = Paper.select(context, settings::window, settings::nextWindow);
         row(context, page, strings.get("ledger.window"), null, window, 124, 40, false);
         page.add().expandY();
         return page;
-    }
-
-    private static Actor volumeSlider(SceneContext context) {
-        var settings = context.session().settings();
-        return Paper.slider(
-                context, settings.volume(), settings.volumeEnabled(), settings::setVolume);
     }
 
     private static Table right(SceneContext context, Runnable refreshRoom) {

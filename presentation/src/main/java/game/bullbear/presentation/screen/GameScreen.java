@@ -183,10 +183,7 @@ public final class GameScreen extends ScreenAdapter {
     private void showCurrent() {
         stage.setKeyboardFocus(null);
         stage.setScrollFocus(null);
-        layer.clearChildren();
-        layer.clearActions();
-        layer.getColor().a = 1;
-        layer.setSize(PixelTheme.CANVAS_WIDTH, PixelTheme.CANVAS_HEIGHT);
+        SceneLayer.reset(layer);
         focus = -1;
         context.resetFocus();
         scenes.get(flow.current()).build(layer, context);

@@ -236,6 +236,60 @@ class CharmShopIntegrationTest {
         assertEquals(before, session.view().orElseThrow());
     }
 
+    @Test
+    void appliesBankCreditAndCarriesThePurchasedCharmPastStageClose() {
+        var session = session(77, 10);
+        var first = session.openFirstRound(session.start(RUN).key());
+        var key = first.key();
+        var bank = new CoinAmount(500);
+        var deposited = session.deposit(key, bank, "shop-bank-deposit");
+        assertEquals(bank, deposited.bank());
+        assertEquals(deposited, session.deposit(key, bank, "shop-bank-deposit"));
+        assertEquals(first.special(), deposited.special());
+
+        var offers = session.charmShop(EN);
+        var lensSlot = offers.slots().getFirst();
+        var passiveSlot = offers.slots().get(1);
+        var lens = session.buyCharm(key, offers.revision(), lensSlot.id(), FACT_LENS.id());
+        var purchased =
+                session.buyCharm(
+                        key,
+                        offers.revision(),
+                        passiveSlot.id(),
+                        passiveSlot.offer().orElseThrow().id());
+        assertEquals(bank, purchased.bank());
+        assertEquals(deposited.wallet(), purchased.wallet());
+        var article = session.current(EN).planningNews().orElseThrow().articles().getFirst();
+        var observation =
+                session.investigate(key, lens.truthLenses().getFirst(), article.claim().id(), EN);
+        var allocation = new Investment.Allocation(Map.of(STABLE, new CoinAmount(1)));
+        assertTrue(
+                session.confirmInvestment(key, allocation)
+                        .observations()
+                        .observations()
+                        .contains(observation));
+
+        for (int round = 2; round <= RoundKey.ROUNDS_PER_STAGE; round++) {
+            var entry = session.continueRound(key);
+            key = entry.key();
+            var opened = session.openRound(key);
+            var credit = session.financialView().lastEntryCredit().orElseThrow();
+            assertEquals(new CoinAmount(10), credit.interest());
+            assertEquals(new CoinAmount(20), credit.minimumIncome());
+            assertEquals(entry.wallet().plus(credit.total()), opened.wallet());
+            assertTrue(session.current(EN).planningNews().orElseThrow().investigations().isEmpty());
+            session.confirmInvestment(key, allocation);
+        }
+
+        var nextStage = session.closeStage(key);
+        assertEquals(2, nextStage.key().stage());
+        assertEquals(purchased.charms(), nextStage.charms());
+        assertTrue(nextStage.truthLenses().isEmpty());
+        assertEquals(bank, nextStage.bank());
+        var opened = session.openRound(nextStage.key());
+        assertEquals(nextStage.wallet().plus(new CoinAmount(30)), opened.wallet());
+    }
+
     private static GameSession session(long seed, long special) {
         var rules =
                 new GameRules(

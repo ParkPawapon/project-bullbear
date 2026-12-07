@@ -4,6 +4,7 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import game.bullbear.presentation.theme.FontFamily;
 import game.bullbear.presentation.theme.PixelTheme;
 import game.bullbear.presentation.ui.Outline;
 
@@ -12,6 +13,8 @@ final class LedgerScene implements SceneView {
     private static final float BOOK_WIDTH = 920;
     private static final float BOOK_HEIGHT = 540;
     private static final float PAGE_WIDTH = (BOOK_WIDTH - 32) / 2;
+    /** The page's width inside its margins; a note longer than this wraps. */
+    private static final float TEXT = PAGE_WIDTH - 60;
     private static final float ROW = 48;
     private static final float CHECK = 22;
     private static final float SLIDER = 200;
@@ -53,7 +56,10 @@ final class LedgerScene implements SceneView {
         page.top().left();
         page.defaults().left().growX();
         page.add(Paper.heading(context, title, 36)).padBottom(10).row();
-        page.add(Paper.type(context, note, 13, PixelTheme.INK_SOFT, 0)).padBottom(12).row();
+        page.add(context.ui().paragraph(note, FontFamily.TYPEWRITER, 13, PixelTheme.INK_SOFT))
+                .width(TEXT)
+                .padBottom(12)
+                .row();
         return page;
     }
 

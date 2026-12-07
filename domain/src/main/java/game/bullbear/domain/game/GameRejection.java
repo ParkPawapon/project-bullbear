@@ -21,6 +21,7 @@ public final class GameRejection extends IllegalStateException {
         DUPLICATE_CHARM,
         INVALID_ALLOCATION,
         NUMERICAL_LIMIT,
-        SETTLEMENT_UNAVAILABLE
+        SETTLEMENT_UNAVAILABLE,
+        PLANNING_RESERVE_REQUIRED
     }
 }

@@ -113,3 +113,7 @@ The headless engine generates bilingual fictional news and applies the full edit
 ## Phase 05 investment and settlement
 
 The headless `GameSession` validates a portfolio, locks the stake, resolves the frozen market and news, and settles whole-Coin returns once. The desktop preview uses its existing sample flow. Run `:domain:test :application:test` for portfolio arithmetic, failure handling and full headless round tests. [Architecture](docs/architecture/investment-settlement.md) · [Design decisions](docs/design/phase-05-investment-decisions.md) · [Verification](docs/engineering/phase-05-evidence.md)
+
+## Phase 06 banking and economy
+
+The headless engine enforces irreversible wallet-to-bank deposits (with an Option B 1-Coin planning reserve), marginal progressive interest, cap, additive minimum round income, read-only financial projections, and deterministic endless goal progression. Run `clean check` for oracle, integration, replay, and balance tests. [Architecture](docs/architecture/banking-economy.md) · [Economy decisions](docs/design/phase-06-economy-decisions.md) · [Balance report](docs/design/phase-06-balance-report.md) · [Evidence](docs/engineering/phase-06-evidence.md) · [Runbook](docs/engineering/phase-06-runbook.md)

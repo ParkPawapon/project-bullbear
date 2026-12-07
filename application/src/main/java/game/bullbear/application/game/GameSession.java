@@ -2,7 +2,9 @@ package game.bullbear.application.game;
 
 import static game.bullbear.domain.game.GamePhase.INVESTMENT_COMMITTED;
 import static game.bullbear.domain.game.GamePhase.PLANNING;
+import static game.bullbear.domain.game.GamePhase.POST_RESULT;
 import static game.bullbear.domain.game.GamePhase.ROUND_ENTRY;
+import static game.bullbear.domain.game.GamePhase.VICTORY;
 import static game.bullbear.domain.game.GameRejection.Reason.INSUFFICIENT_COIN;
 import static game.bullbear.domain.game.GameRejection.Reason.INVALID_ALLOCATION;
 import static game.bullbear.domain.game.GameRejection.Reason.NUMERICAL_LIMIT;
@@ -12,6 +14,9 @@ import static game.bullbear.domain.game.GameRejection.Reason.WRONG_PHASE;
 
 import game.bullbear.application.news.NewsRoundSession;
 import game.bullbear.application.news.NewsView;
+import game.bullbear.domain.economy.EconomyRules;
+import game.bullbear.domain.economy.EconomyTuning;
+import game.bullbear.domain.economy.RoundCreditCalculator;
 import game.bullbear.domain.game.CoinAmount;
 import game.bullbear.domain.game.GameCatalog;
 import game.bullbear.domain.game.GamePhase;
@@ -20,6 +25,7 @@ import game.bullbear.domain.game.GameRules;
 import game.bullbear.domain.game.GameRun;
 import game.bullbear.domain.game.GameSnapshot;
 import game.bullbear.domain.game.Investment;
+import game.bullbear.domain.game.NewsClaim;
 import game.bullbear.domain.game.PortfolioPayout;
 import game.bullbear.domain.game.RoundEntry;
 import game.bullbear.domain.game.RoundKey;
@@ -30,24 +36,52 @@ import game.bullbear.domain.news.NewsRules;
 import game.bullbear.domain.stock.StockId;
 import java.util.Arrays;
 import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 
 /** Serializes active game commands and snapshots under one monitor. */
 public final class GameSession {
+    @FunctionalInterface
+    interface CreditEvaluator {
+        RoundCreditCalculator.Credit evaluate(RoundKey key, CoinAmount bank, EconomyRules rules);
+    }
+
+    @FunctionalInterface
+    interface RoundPreparer {
+        List<NewsClaim> prepare(NewsRoundSession simulation, RoundKey key);
+    }
+
+    private record DepositReceipt(RoundKey key, CoinAmount amount, GameSnapshot acceptedSnapshot) {}
+
     private record Trading(
             long seed,
             MarketRules market,
             NewsRules news,
             PortfolioPayout.RewardPolicy rewards,
-            ShopOffers shop) {}
+            EconomyRules economy,
+            ShopOffers shop,
+            CreditEvaluator creditEvaluator,
+            RoundPreparer roundPreparer) {}
+
+    private static final int MAX_DEPOSIT_RECEIPTS = 64;
 
     private final GameRules rules;
     private final GameCatalog catalog;
     private final Trading trading;
+    private final Map<String, DepositReceipt> depositReceipts =
+            new LinkedHashMap<>(MAX_DEPOSIT_RECEIPTS, 0.75f, false) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, DepositReceipt> eldest) {
+                    return size() > MAX_DEPOSIT_RECEIPTS;
+                }
+            };
     private GameRun run;
     private NewsRoundSession rounds;
     private InvestmentView.Result lastResult;
+    private FinancialView.EntryCredit lastEntryCredit;
 
     public GameSession(GameRules rules, GameCatalog catalog) {
         this.rules = Objects.requireNonNull(rules);
@@ -55,7 +89,7 @@ public final class GameSession {
         trading = null;
     }
 
-    /** Market, news and rewards are supplied by trusted composition, before any player commands. */
+    /** Market, news, rewards and economy use candidate tuning when omitted by caller. */
     public GameSession(
             GameRules rules,
             GameCatalog catalog,
@@ -63,15 +97,63 @@ public final class GameSession {
             MarketRules market,
             NewsRules news,
             PortfolioPayout.RewardPolicy rewards) {
+        this(rules, catalog, seed, market, news, rewards, EconomyTuning.provisional());
+    }
+
+    /** Market, news, rewards and economy are supplied by trusted composition before commands. */
+    public GameSession(
+            GameRules rules,
+            GameCatalog catalog,
+            long seed,
+            MarketRules market,
+            NewsRules news,
+            PortfolioPayout.RewardPolicy rewards,
+            EconomyRules economy) {
+        this(
+                rules,
+                catalog,
+                seed,
+                market,
+                news,
+                rewards,
+                economy,
+                RoundCreditCalculator::calculateForRound,
+                GameSession::prepareClaims);
+    }
+
+    GameSession(
+            GameRules rules,
+            GameCatalog catalog,
+            long seed,
+            MarketRules market,
+            NewsRules news,
+            PortfolioPayout.RewardPolicy rewards,
+            EconomyRules economy,
+            CreditEvaluator creditEvaluator,
+            RoundPreparer roundPreparer) {
         this.rules = Objects.requireNonNull(rules);
         this.catalog = Objects.requireNonNull(catalog);
+        if (rules.startingCoin().units() <= 0) {
+            throw new IllegalArgumentException(
+                    "Active runs require positive starting Coin for the first round");
+        }
         trading =
                 new Trading(
                         seed,
                         Objects.requireNonNull(market),
                         Objects.requireNonNull(news),
                         Objects.requireNonNull(rewards),
-                        new ShopOffers(catalog, seed));
+                        Objects.requireNonNull(economy),
+                        new ShopOffers(catalog, seed),
+                        Objects.requireNonNull(creditEvaluator),
+                        Objects.requireNonNull(roundPreparer));
+    }
+
+    private static List<NewsClaim> prepareClaims(NewsRoundSession simulation, RoundKey key) {
+        simulation.prepare(key);
+        return simulation.view(key, Language.EN).articles().stream()
+                .map(NewsView.Article::claim)
+                .toList();
     }
 
     public synchronized GameSnapshot start(RunId id) {
@@ -96,6 +178,8 @@ public final class GameSession {
         run = next;
         rounds = nextRounds;
         lastResult = null;
+        lastEntryCredit = null;
+        depositReceipts.clear();
         return initial;
     }
 
@@ -103,36 +187,44 @@ public final class GameSession {
         return Optional.ofNullable(run).map(GameRun::snapshot);
     }
 
+    public synchronized Optional<String> economyFingerprint() {
+        return Optional.ofNullable(trading).map(t -> t.economy().fingerprint());
+    }
+
     public synchronized GameSnapshot openFirstRound(RoundKey key) {
         requirePhase(key, ROUND_ENTRY);
         if (key.ordinal() != 1) {
             throw new GameRejection(WRONG_PHASE);
         }
-        return enterRound(key, CoinAmount.ZERO, CoinAmount.ZERO);
+        return openRound(key);
     }
 
-    // Trusted boundary for later-round credit. The player API cannot supply income.
-    synchronized GameSnapshot enterRound(
-            RoundKey key, CoinAmount interest, CoinAmount minimumIncome) {
+    /** Prepares market/news and applies authoritative once-only entry credit for the round. */
+    public synchronized GameSnapshot openRound(RoundKey key) {
         var state = requirePhase(key, ROUND_ENTRY);
         var simulation = requireRounds();
         try {
-            var credit = interest.plus(minimumIncome);
-            if (key.ordinal() == 1 && credit.units() != 0) {
-                throw new IllegalArgumentException("Starting funds already cover the first round");
-            }
-            // Validate credit before preparing. Preparation itself only installs a complete
-            // edition.
-            state.wallet().plus(credit);
-            simulation.prepare(key);
-            var claims =
-                    simulation.view(key, Language.EN).articles().stream()
-                            .map(NewsView.Article::claim)
-                            .toList();
-            run.enter(new RoundEntry(key, interest, minimumIncome, claims));
-            return run.snapshot();
+            var credit = trading.creditEvaluator().evaluate(key, state.bank(), trading.economy());
+            // Validate prospective credit and wallet range before preparing market/news.
+            state.wallet().plus(credit.total());
+            var claims = trading.roundPreparer().prepare(simulation, key);
+            run.enter(new RoundEntry(key, credit.interest(), credit.minimumIncome(), claims));
+            var entered = run.snapshot();
+            lastEntryCredit =
+                    new FinancialView.EntryCredit(
+                            key,
+                            state.bank(),
+                            credit.interest(),
+                            credit.minimumIncome(),
+                            credit.total(),
+                            credit.capped(),
+                            credit.initialRoundExempt(),
+                            entered.wallet());
+            return entered;
         } catch (ArithmeticException outOfRange) {
             throw new GameRejection(NUMERICAL_LIMIT);
+        } catch (IllegalArgumentException invalidCandidate) {
+            throw new GameRejection(SETTLEMENT_UNAVAILABLE);
         }
     }
 
@@ -251,6 +343,27 @@ public final class GameSession {
         };
     }
 
+    public synchronized FinancialView.Snapshot financialView() {
+        requireRounds();
+        return FinancialView.snapshot(
+                run.snapshot(),
+                trading.economy(),
+                Optional.ofNullable(lastEntryCredit),
+                Optional.ofNullable(lastResult));
+    }
+
+    public synchronized FinancialView.DepositPreview previewDeposit(
+            RoundKey key, CoinAmount amount) {
+        Objects.requireNonNull(key);
+        Objects.requireNonNull(amount);
+        requireRounds();
+        var state = run.snapshot();
+        if (!state.key().equals(key)) {
+            throw new GameRejection(STALE_INPUT);
+        }
+        return FinancialView.previewDeposit(state, amount, trading.economy());
+    }
+
     public synchronized GameSnapshot deposit(RoundKey key, CoinAmount amount) {
         requireRounds();
         try {
@@ -261,6 +374,28 @@ public final class GameSession {
         }
     }
 
+    /** Idempotent deposit overload bounded to recent request IDs for retryable callers. */
+    public synchronized GameSnapshot deposit(RoundKey key, CoinAmount amount, String requestId) {
+        Objects.requireNonNull(key);
+        Objects.requireNonNull(amount);
+        Objects.requireNonNull(requestId);
+        if (requestId.isBlank() || requestId.length() > 64) {
+            throw new IllegalArgumentException(
+                    "Deposit request ID must be 1 to 64 non-blank characters");
+        }
+        requireRounds();
+        var existing = depositReceipts.get(requestId);
+        if (existing != null) {
+            if (!existing.key().equals(key) || !existing.amount().equals(amount)) {
+                throw new GameRejection(STALE_INPUT);
+            }
+            return existing.acceptedSnapshot();
+        }
+        GameSnapshot accepted = deposit(key, amount);
+        depositReceipts.put(requestId, new DepositReceipt(key, amount, accepted));
+        return accepted;
+    }
+
     public synchronized GameSnapshot continueRound(RoundKey key) {
         requireRounds();
         run.continueRound(key);
@@ -268,8 +403,46 @@ public final class GameSession {
     }
 
     public synchronized GameSnapshot closeCampaignStage(RoundKey key) {
+        return closeStage(key);
+    }
+
+    /** Closes round 3, evaluates cumulative bank vs goal, and computes any endless next goal. */
+    public synchronized GameSnapshot closeStage(RoundKey key) {
         requireRounds();
-        run.closeStage(key, Optional.empty());
+        var state = requirePhase(key, POST_RESULT);
+        if (key.round() != RoundKey.ROUNDS_PER_STAGE) {
+            throw new GameRejection(WRONG_PHASE);
+        }
+        if (state.key().endless() && state.bank().compareTo(state.goal()) >= 0) {
+            try {
+                CoinAmount nextGoal = trading.economy().endlessGoal().nextGoal(state.goal());
+                run.closeStage(key, Optional.of(nextGoal));
+            } catch (ArithmeticException outOfRange) {
+                throw new GameRejection(NUMERICAL_LIMIT);
+            }
+        } else {
+            run.closeStage(key, Optional.empty());
+        }
+        return run.snapshot();
+    }
+
+    /** Authorizes stage 8 endless continuation using the session's trusted goal policy. */
+    public synchronized GameSnapshot chooseEndless(RoundKey key) {
+        requireRounds();
+        var state = requirePhase(key, VICTORY);
+        try {
+            CoinAmount nextGoal = trading.economy().endlessGoal().nextGoal(state.goal());
+            run.chooseEndless(key, nextGoal);
+            return run.snapshot();
+        } catch (ArithmeticException outOfRange) {
+            throw new GameRejection(NUMERICAL_LIMIT);
+        }
+    }
+
+    /** Ends the run from VICTORY or a settled endless POST_RESULT boundary. */
+    public synchronized GameSnapshot finish(RoundKey key) {
+        requireRounds();
+        run.finish(key);
         return run.snapshot();
     }
 

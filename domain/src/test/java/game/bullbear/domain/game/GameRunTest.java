@@ -74,7 +74,14 @@ class GameRunTest {
         rejected(run, INSUFFICIENT_COIN, () -> run.deposit(first.key(), coin(21)));
         unchanged(run, IllegalArgumentException.class, () -> run.deposit(first.key(), coin(0)));
         unchanged(run, NullPointerException.class, () -> run.deposit(first.key(), null));
-        run.deposit(first.key(), coin(20));
+        rejected(run, PLANNING_RESERVE_REQUIRED, () -> run.deposit(first.key(), coin(20)));
+        assertEquals(coin(20), run.snapshot().wallet());
+        assertEquals(coin(5), run.snapshot().bank());
+        run.deposit(first.key(), coin(19));
+        assertEquals(coin(1), run.snapshot().wallet());
+        assertEquals(coin(24), run.snapshot().bank());
+        resolve(run, 1, 1);
+        run.deposit(first.key(), coin(1));
         assertEquals(CoinAmount.ZERO, run.snapshot().wallet());
         assertEquals(coin(25), run.snapshot().bank());
     }

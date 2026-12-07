@@ -169,7 +169,7 @@ public final class InvestmentExperiment {
                 } else {
                     key = session.continueRound(key).key();
                 }
-                session.enterRound(key, CoinAmount.ZERO, CoinAmount.ZERO);
+                session.openRound(key);
             }
         }
         System.out.printf(

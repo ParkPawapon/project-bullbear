@@ -22,16 +22,16 @@
 | GD-16 | Reroll all shop slots after each investment | Documented. Shop refresh rules later. |
 | GD-17 | Limit charm inventory | Documented. Capacity is open. |
 | GD-18 | Information, source-specific, and conditional multiplier charms | `CharmCategory` and catalog. Category effects later. |
-| GD-19 | Deposit toward the goal during or between investments and before stage end | Documented. Bank use case later. |
-| GD-20 | Prohibit withdrawals | Documented. Bank invariant later. |
-| GD-21 | Pay interest at each new round at a rate increasing with deposits | Documented. Interest policy later. |
-| GD-22 | Credit interest to the wallet | Documented. Economy later. |
-| GD-23 | Cap interest and grant a small minimum income per round | Documented. Amounts and formula are open. |
+| GD-19 | Deposit toward the goal during or between investments and before stage end | Phase 06 `GameSession.deposit`, `GameRun.deposit`, and `FinancialView.DepositPreview` enforce `PLANNING`/`POST_RESULT` windows, final deposit window, and Option B planning reserve. Desktop UI remains later. |
+| GD-20 | Prohibit withdrawals | Phase 06 verifies cumulative monotonic bank and zero withdrawal/reversal APIs in `GameRun` and `GameSession`. |
+| GD-21 | Pay interest at each new round at a rate increasing with deposits | Phase 06 `RoundCreditCalculator` and `EconomyTuning.provisional()` apply marginal progressive tiers at `GameSession.openRound`. |
+| GD-22 | Credit interest to the wallet | Phase 06 credits interest and minimum income to wallet only via `RoundEntry` in `GameSession.openRound`. |
+| GD-23 | Cap interest and grant a small minimum income per round | Phase 06 enforces `interestCap` and additive positive `minimumIncome` in `EconomyRules` and `RoundCreditCalculator`; candidate values are provisional. |
 | GD-24 | Start with an open Coin amount and keep allocations within the wallet | Documented. Economy and validation later. |
 | GD-25 | Show all five stock movements when confirming an investment | Phase 05 returns the five accepted effective moves after an actual headless settlement. Desktop presentation remains later. |
 | GD-26 | Show money returned or lost and special currency awarded, then replenish the shop | Phase 05 exposes the reconciled result and rotates the supplied catalog. Production offer definitions and purchases remain Phase 07. |
-| GD-27 | Choose whether to deposit or retain cash before the next interest payment | Documented. Bank and round orchestration later. |
-| GD-28 | Compare bank to goal at three rounds. Advance with charms on success or restart after failure. | Documented. Progression and economy later. |
+| GD-27 | Choose whether to deposit or retain cash before the next interest payment | Phase 06 `GameSession.previewDeposit`, `FinancialView`, and `EconomyExperiment` model liquidity vs interest trade-offs; desktop UX remains later. |
+| GD-28 | Compare bank to goal at three rounds. Advance with charms on success or restart after failure. | Phase 06 integrates bank-only stage goal evaluation, stage carry, victory, endless `EndlessGoalPolicy`, and restart across `GameSession`; charm purchases remain Phase 07. |
 | GD-29 | Boss-stage rule variants | Optional idea, deferred. |
 | GD-30 | One-use item that reveals a news item's truth | Optional idea, deferred. |
 | GD-31 | Inspirations include CloverPit and Balatro | Reference only. Bullbear has its own design and assets. |

@@ -10,6 +10,7 @@ import static game.bullbear.domain.game.GamePhase.VICTORY;
 import static game.bullbear.domain.game.GameRejection.Reason.DUPLICATE_CHARM;
 import static game.bullbear.domain.game.GameRejection.Reason.INSUFFICIENT_COIN;
 import static game.bullbear.domain.game.GameRejection.Reason.INVENTORY_FULL;
+import static game.bullbear.domain.game.GameRejection.Reason.PLANNING_RESERVE_REQUIRED;
 import static game.bullbear.domain.game.GameRejection.Reason.STALE_INPUT;
 import static game.bullbear.domain.game.GameRejection.Reason.WRONG_PHASE;
 
@@ -105,6 +106,9 @@ public final class GameRun {
         }
         requireFunds(amount);
         CoinAmount nextWallet = wallet.minus(amount);
+        if (phase == PLANNING && nextWallet.units() == 0) {
+            throw new GameRejection(PLANNING_RESERVE_REQUIRED);
+        }
         CoinAmount nextBank = bank.plus(amount);
         wallet = nextWallet;
         bank = nextBank;

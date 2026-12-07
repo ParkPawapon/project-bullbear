@@ -287,7 +287,7 @@ class ActiveInvestmentTest {
                 key = entry.key();
                 final var next = key;
                 reject(WRONG_PHASE, () -> session.openFirstRound(next));
-                session.enterRound(key, coin(3), coin(2));
+                session.openRound(key);
                 reject(
                         STALE_INPUT,
                         () -> session.confirmInvestment(first, allocation(Map.of(STABLE, 100L))));
@@ -317,7 +317,7 @@ class ActiveInvestmentTest {
         assertEquals(new RoundKey(RUN, 2, 1), nextStage.key());
         assertEquals(GamePhase.ROUND_ENTRY, nextStage.phase());
         assertEquals(3, session.current(EN).market().sequence());
-        session.enterRound(nextStage.key(), CoinAmount.ZERO, CoinAmount.ZERO);
+        session.openRound(nextStage.key());
         session.confirmInvestment(nextStage.key(), allocation(Map.of(STABLE, 200L)));
         assertEquals(4, session.current(EN).market().sequence());
     }

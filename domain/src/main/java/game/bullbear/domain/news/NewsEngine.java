@@ -1,10 +1,12 @@
 package game.bullbear.domain.news;
 
+import game.bullbear.domain.charm.CharmEffects;
 import game.bullbear.domain.game.NewsClaim;
 import game.bullbear.domain.game.NewsClaim.Polarity;
 import game.bullbear.domain.game.RoundKey;
 import game.bullbear.domain.market.MarketEngine.EventOccurrence;
 import game.bullbear.domain.market.MarketEngine.PreparedRound;
+import game.bullbear.domain.market.MarketImpact;
 import game.bullbear.domain.market.MarketRules;
 import game.bullbear.domain.news.HeadlineCatalog.Category;
 import game.bullbear.domain.news.HeadlineCatalog.Language;
@@ -27,13 +29,19 @@ import java.util.function.ToIntFunction;
 /** Builds a complete edition without allocation, visibility, balance or future returns. */
 public final class NewsEngine {
     private final NewsRules rules;
+    private final CharmEffects effects;
 
     private record Premise(StockId stock, String key) {}
 
     private record RelatedPrimary(Article article, Pattern pattern, Pattern opposite) {}
 
     public NewsEngine(NewsRules rules) {
+        this(rules, new CharmEffects(List.of()));
+    }
+
+    public NewsEngine(NewsRules rules, CharmEffects effects) {
         this.rules = Objects.requireNonNull(rules);
+        this.effects = Objects.requireNonNull(effects);
     }
 
     public NewsEdition prepare(PreparedRound market, NewsDraws draws) {
@@ -48,6 +56,7 @@ public final class NewsEngine {
                                 "",
                                 0,
                                 settings.maxArticles() - settings.minArticles() + 1);
+        count = effects.articleCount(count, settings.maxArticles());
         List<Article> articles = new ArrayList<>(count);
         Set<Premise> used = new HashSet<>();
         List<RelatedPrimary> related = new ArrayList<>();
@@ -153,7 +162,11 @@ public final class NewsEngine {
                         rules.severities(),
                         NewsRules.Severity::weight,
                         draw(draws, key, Channel.SEVERITY, "", slot, rules.severityWeight()));
-        int magnitude = NewsRules.magnitude(source, severity);
+        int magnitude =
+                effects.magnitude(
+                        source.id(),
+                        NewsRules.magnitude(source, severity),
+                        MarketImpact.MAX_ABSOLUTE_BPS);
         int claimedSign = pattern.direction() == Polarity.POSITIVE ? 1 : -1;
         int impact = (authentic ? claimedSign : -claimedSign) * magnitude;
         return new Article(
@@ -227,9 +240,9 @@ public final class NewsEngine {
                 0);
     }
 
-    private static boolean accurate(RoundKey key, NewsDraws draws, int slot, Source source) {
+    private boolean accurate(RoundKey key, NewsDraws draws, int slot, Source source) {
         return draw(draws, key, Channel.TRUTH, source.id().name(), slot, NewsRules.BASIS)
-                < source.definition().credibilityBasisPoints();
+                < effects.credibility(source.id(), source.definition().credibilityBasisPoints());
     }
 
     private static Text render(Pattern pattern, StockId stock) {

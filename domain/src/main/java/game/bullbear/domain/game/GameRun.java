@@ -9,11 +9,14 @@ import static game.bullbear.domain.game.GamePhase.ROUND_ENTRY;
 import static game.bullbear.domain.game.GamePhase.VICTORY;
 import static game.bullbear.domain.game.GameRejection.Reason.DUPLICATE_CHARM;
 import static game.bullbear.domain.game.GameRejection.Reason.INSUFFICIENT_COIN;
+import static game.bullbear.domain.game.GameRejection.Reason.INSUFFICIENT_SPECIAL;
 import static game.bullbear.domain.game.GameRejection.Reason.INVENTORY_FULL;
 import static game.bullbear.domain.game.GameRejection.Reason.PLANNING_RESERVE_REQUIRED;
 import static game.bullbear.domain.game.GameRejection.Reason.STALE_INPUT;
 import static game.bullbear.domain.game.GameRejection.Reason.WRONG_PHASE;
 
+import game.bullbear.domain.charm.CharmEffects;
+import game.bullbear.domain.charm.ShopItem;
 import game.bullbear.domain.news.NewsSourceId;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
@@ -38,6 +41,7 @@ public final class GameRun {
     private SpecialCurrencyAmount special;
     private Set<NewsSourceId> visibleSources;
     private Shop shop;
+    private long lastCharmInstance;
 
     // These references exist only in the corresponding round windows.
     private RoundEntry entry;
@@ -193,6 +197,46 @@ public final class GameRun {
         return Optional.ofNullable(entry);
     }
 
+    /** The coordinator supplies intent only. The current offer determines the price. */
+    public void buyCharm(
+            RoundKey expected, long revision, Shop.SlotId slot, CharmDefinition.Id offer) {
+        requireStable(expected);
+        if (slot.number() > shop.slots().size()) {
+            throw new GameRejection(STALE_INPUT);
+        }
+        Shop remaining = shop.consume(revision, slot, offer);
+        var definition = catalog.charms().get(offer);
+        if (charms.values().stream().anyMatch(charm -> charm.definitionId().equals(offer))) {
+            throw new GameRejection(DUPLICATE_CHARM);
+        }
+        if (charms.size() >= rules.inventoryCapacity()) {
+            throw new GameRejection(INVENTORY_FULL);
+        }
+        if (special.units() < definition.price().units()) {
+            throw new GameRejection(INSUFFICIENT_SPECIAL);
+        }
+        var balance = new SpecialCurrencyAmount(special.units() - definition.price().units());
+        long next = Math.incrementExact(lastCharmInstance);
+        var id = new CharmDefinition.InstanceId(next);
+        var owned = new CharmDefinition.Owned(id, offer);
+        var access = EnumSet.copyOf(visibleSources);
+        ShopItem.find(offer)
+                .filter(
+                        item ->
+                                item.effect() == ShopItem.Effect.ACCESS
+                                        && item.passive().equals(definition))
+                .ifPresent(
+                        item ->
+                                access.addAll(
+                                        new CharmEffects(List.of(item))
+                                                .sources(rules.initialSources())));
+        charms.put(id, owned);
+        lastCharmInstance = next;
+        special = balance;
+        shop = remaining;
+        visibleSources = access;
+    }
+
     /** Trusted structural grant for testing ownership; actual purchase and effects live later. */
     void acquire(RoundKey expected, CharmDefinition.Owned charm) {
         requireStable(expected);
@@ -204,6 +248,7 @@ public final class GameRun {
             throw new GameRejection(INVENTORY_FULL);
         }
         charms.put(charm.instanceId(), charm);
+        lastCharmInstance = Math.max(lastCharmInstance, charm.instanceId().value());
     }
 
     void unlockSource(RoundKey expected, NewsSourceId source) {

@@ -1,0 +1,170 @@
+package game.bullbear.application.game;
+
+import static game.bullbear.application.game.ActiveInvestmentTest.*;
+import static game.bullbear.domain.charm.ShopItem.*;
+import static game.bullbear.domain.news.HeadlineCatalog.Language.EN;
+import static game.bullbear.domain.news.NewsSourceId.A;
+import static game.bullbear.domain.news.NewsSourceId.B;
+import static game.bullbear.domain.news.NewsSourceId.C;
+import static game.bullbear.domain.news.NewsSourceId.D;
+import static game.bullbear.domain.stock.StockId.STABLE;
+import static org.junit.jupiter.api.Assertions.*;
+
+import game.bullbear.domain.game.*;
+import game.bullbear.domain.news.NewsTuning;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import org.junit.jupiter.api.Test;
+
+class CharmShopIntegrationTest {
+    @Test
+    void earnsSpecialOnTheRealSettlementPathThenBuysFromTheNewEdition() {
+        for (long seed = 0; seed < 128; seed++) {
+            var session = session(seed, 0);
+            var key = session.start(RUN).key();
+            session.openFirstRound(key);
+            var settled =
+                    session.confirmInvestment(
+                            key, new Investment.Allocation(Map.of(STABLE, new CoinAmount(1000))));
+            var offers = session.view().orElseThrow().shop();
+            for (int index = 0; index < offers.slots().size(); index++) {
+                var offer = offers.slots().get(index);
+                if (offer.isEmpty()
+                        || valueOf(offer.orElseThrow().value()).price().units()
+                                > settled.reward().units()) {
+                    continue;
+                }
+                var item = valueOf(offer.orElseThrow().value());
+                var bought =
+                        session.buyCharm(
+                                key, offers.revision(), new Shop.SlotId(index + 1), item.id());
+                assertEquals(
+                        settled.reward().units() - item.price().units(), bought.special().units());
+                assertEquals(settled.walletAfterSettlement(), bought.wallet());
+                assertEquals(1, bought.charms().size());
+                return;
+            }
+        }
+        fail("Expected a seed with a real reward and an affordable offer");
+    }
+
+    @Test
+    void settlementPaysTheFrozenBonusAndAwardsSpecialFromFinalProfit() {
+        for (long seed = 0; seed < 128; seed++) {
+            var session = session(seed, 10);
+            var before = session.openFirstRound(session.start(RUN).key());
+            var offer = java.util.Optional.of(PROFIT_SINGLE.id());
+            int index = before.shop().slots().indexOf(offer);
+            if (index < 0) {
+                continue;
+            }
+            var bought =
+                    session.buyCharm(
+                            before.key(), 0, new Shop.SlotId(index + 1), offer.orElseThrow());
+            var result =
+                    session.confirmInvestment(
+                            before.key(),
+                            new Investment.Allocation(Map.of(STABLE, new CoinAmount(1000))));
+            long base = result.stocks().stream().mapToLong(stock -> stock.returned().units()).sum();
+            long expected = Math.max(0, base - 1000) / 5;
+            assertEquals(expected, result.charmBonus().units());
+            assertEquals(base + expected, result.returned().units());
+            assertEquals(REWARDS.award(base + expected - 1000), result.reward());
+            assertEquals(bought.special().plus(result.reward()), result.specialAfterSettlement());
+            if (expected > 0) {
+                return;
+            }
+        }
+        fail("Expected a profitable single holding with Diamond Hands");
+    }
+
+    @Test
+    void accessUnlocksOnlyOneSourceAndDoesNotChangeTheFrozenMarket() {
+        for (long seed = 0; seed < 128; seed++) {
+            var left = session(seed, 10);
+            var before = left.openFirstRound(left.start(RUN).key());
+            var offer = java.util.Optional.of(ACCESS_1.id());
+            int index = before.shop().slots().indexOf(offer);
+            if (index < 0) {
+                continue;
+            }
+            var right = session(seed, 10);
+            var control = right.openFirstRound(right.start(RUN).key());
+            var after =
+                    left.buyCharm(before.key(), 0, new Shop.SlotId(index + 1), offer.orElseThrow());
+            assertEquals(Set.of(A, B, C, D), after.visibleSources());
+            assertTrue(after.visibleNews().containsAll(before.visibleNews()));
+            assertEquals(
+                    left.current(EN).planningNews().orElseThrow().articles().stream()
+                            .map(a -> a.claim())
+                            .toList(),
+                    after.visibleNews());
+            var allocation = new Investment.Allocation(Map.of(STABLE, new CoinAmount(1000)));
+            var bought = left.confirmInvestment(before.key(), allocation);
+            var plain = right.confirmInvestment(control.key(), allocation);
+            assertEquals(plain.stocks(), bought.stocks());
+            return;
+        }
+        fail("Expected at least one offer for the first access charm");
+    }
+
+    @Test
+    void buysWithSpecialOnlyAndRotatesAfterSettlement() {
+        var session = session(77, 10);
+        var start = session.start(RUN);
+        var key = start.key();
+        var before = session.openFirstRound(key);
+        var slot = new Shop.SlotId(1);
+        var offer = before.shop().slots().getFirst().orElseThrow();
+        var after = session.buyCharm(key, before.shop().revision(), slot, offer);
+        var item = valueOf(offer.value());
+        assertEquals(before.wallet(), after.wallet());
+        assertEquals(before.bank(), after.bank());
+        assertEquals(10 - item.price().units(), after.special().units());
+        assertEquals(offer, after.charms().getFirst().definitionId());
+        assertTrue(after.shop().slots().getFirst().isEmpty());
+        assertEquals(before.shop().revision(), after.shop().revision());
+        assertThrows(GameRejection.class, () -> session.buyCharm(key, 0, slot, offer));
+        assertEquals(after, session.view().orElseThrow());
+        session.confirmInvestment(
+                key, new Investment.Allocation(Map.of(STABLE, new CoinAmount(500))));
+        var result = session.current(EN);
+        assertEquals(1, result.game().shop().revision());
+        assertFalse(
+                result.game().shop().slots().stream()
+                        .flatMap(java.util.Optional::stream)
+                        .anyMatch(offer::equals));
+        assertThrows(GameRejection.class, () -> session.retrySettlement(key));
+        assertEquals(result, session.current(EN));
+    }
+
+    @Test
+    void insufficientSpecialLeavesStateUntouched() {
+        var session = session(77, 0);
+        var key = session.start(RUN).key();
+        var before = session.openFirstRound(key);
+        var offer = before.shop().slots().getFirst().orElseThrow();
+        assertEquals(
+                GameRejection.Reason.INSUFFICIENT_SPECIAL,
+                assertThrows(
+                                GameRejection.class,
+                                () -> session.buyCharm(key, 0, new Shop.SlotId(1), offer))
+                        .reason());
+        assertEquals(before, session.view().orElseThrow());
+    }
+
+    private static GameSession session(long seed, long special) {
+        var rules =
+                new GameRules(
+                        List.of(10L, 20L, 30L, 40L, 50L, 60L, 70L).stream()
+                                .map(CoinAmount::new)
+                                .toList(),
+                        new CoinAmount(1000),
+                        new SpecialCurrencyAmount(special),
+                        ACCESS,
+                        4,
+                        3);
+        return GameSession.withCharmShop(rules, seed, MARKET, NewsTuning.provisional(), REWARDS);
+    }
+}

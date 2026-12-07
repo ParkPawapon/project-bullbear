@@ -335,8 +335,8 @@ class BankingEconomySessionTest {
                             }
                             return RoundCreditCalculator.calculateForRound(key, bank, economy);
                         },
-                        (sim, key) -> {
-                            sim.prepare(key);
+                        (sim, key, effects) -> {
+                            sim.prepare(key, effects);
                             return sim.view(key, EN).articles().stream()
                                     .map(NewsView.Article::claim)
                                     .toList();
@@ -366,11 +366,11 @@ class BankingEconomySessionTest {
                         REWARDS,
                         CANDIDATE,
                         RoundCreditCalculator::calculateForRound,
-                        (sim, key) -> {
+                        (sim, key, effects) -> {
                             if (key.ordinal() == 2 && prepFaultCalls.getAndIncrement() == 0) {
                                 throw new IllegalArgumentException("injected preparation fault");
                             }
-                            sim.prepare(key);
+                            sim.prepare(key, effects);
                             return sim.view(key, EN).articles().stream()
                                     .map(NewsView.Article::claim)
                                     .toList();
@@ -401,8 +401,8 @@ class BankingEconomySessionTest {
                                         ? RoundCreditCalculator.Credit.initialRound()
                                         : RoundCreditCalculator.calculateEligible(
                                                 coin(6_667), economy),
-                        (sim, key) -> {
-                            sim.prepare(key);
+                        (sim, key, effects) -> {
+                            sim.prepare(key, effects);
                             return sim.view(key, EN).articles().stream()
                                     .map(NewsView.Article::claim)
                                     .toList();

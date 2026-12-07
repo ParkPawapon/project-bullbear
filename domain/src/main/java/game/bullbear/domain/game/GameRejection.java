@@ -17,6 +17,7 @@ public final class GameRejection extends IllegalStateException {
         WRONG_PHASE,
         STALE_INPUT,
         INSUFFICIENT_COIN,
+        INSUFFICIENT_SPECIAL,
         INVENTORY_FULL,
         DUPLICATE_CHARM,
         INVALID_ALLOCATION,

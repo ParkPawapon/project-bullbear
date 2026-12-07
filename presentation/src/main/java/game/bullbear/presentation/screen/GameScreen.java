@@ -4,11 +4,13 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Input.Keys;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Group;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.TextField;
 import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.FitViewport;
@@ -235,16 +237,21 @@ public final class GameScreen extends ScreenAdapter {
     }
 
     /**
-     * Moves keyboard focus through the scene's controls; focus lights them like the pointer. Typed
-     * keys follow it: a text field it reaches takes them, and any other control takes them away.
+     * Moves keyboard focus through the scene's controls; focus lights them like the pointer. Keys
+     * follow it: a text field it reaches takes typing and a slider takes the arrow keys, and any
+     * other control takes them away.
      */
     void moveFocus(int step) {
         var targets = context.focusables();
         focus.move(targets, step, stage.getKeyboardFocus());
         var reached = focus.current(targets);
         if (reached != null) {
-            stage.setKeyboardFocus(reached instanceof TextField ? reached : null);
+            stage.setKeyboardFocus(takesKeys(reached) ? reached : null);
         }
+    }
+
+    private static boolean takesKeys(Actor control) {
+        return control instanceof TextField || control instanceof Slider;
     }
 
     /** Presses the focused control, as Enter or Space does. */

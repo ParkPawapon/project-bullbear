@@ -6,11 +6,9 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.InputListener;
 import com.badlogic.gdx.scenes.scene2d.Touchable;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
-import com.badlogic.gdx.scenes.scene2d.ui.Slider;
 import com.badlogic.gdx.scenes.scene2d.ui.Slider.SliderStyle;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.Widget;
-import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
 import com.badlogic.gdx.scenes.scene2d.utils.Drawable;
 import com.badlogic.gdx.utils.Align;
 import game.bullbear.presentation.theme.FontFamily;
@@ -131,25 +129,30 @@ final class Paper {
     }
 
     /** A 0–100 slider with the ledger's red fill; a disabled one turns grey. */
-    static Slider slider(SceneContext context, int value, boolean enabled, IntConsumer changed) {
+    static PaperSlider slider(
+            SceneContext context, int value, boolean enabled, IntConsumer changed) {
+        var slider =
+                new PaperSlider(
+                        sliderStyle(context, PixelTheme.SEAL, 0),
+                        sliderStyle(context, PixelTheme.SEAL, PixelTheme.INK),
+                        sliderStyle(context, PixelTheme.RULE, 0),
+                        value,
+                        changed);
+        context.control(slider, () -> {}, slider::light);
+        slider.enable(enabled);
+        return slider;
+    }
+
+    /** A slider's track and knob in {@code rgba}; an {@code edge} outlines the knob. */
+    private static SliderStyle sliderStyle(SceneContext context, int rgba, int edge) {
         var style = new SliderStyle();
         style.background = track(context, PixelTheme.RULE);
-        style.knobBefore = track(context, enabled ? PixelTheme.SEAL : PixelTheme.RULE);
-        style.knob = knob(context, enabled ? PixelTheme.SEAL : PixelTheme.RULE);
+        style.knobBefore = track(context, rgba);
+        style.knob = knob(context, rgba, edge);
         style.disabledKnob = style.knob;
         style.disabledKnobBefore = style.knobBefore;
         style.disabledBackground = style.background;
-        var slider = new Slider(0, 100, 1, false, style);
-        slider.setValue(value);
-        slider.setDisabled(!enabled);
-        slider.addListener(
-                new ChangeListener() {
-                    @Override
-                    public void changed(ChangeEvent event, Actor actor) {
-                        changed.accept(Math.round(slider.getValue()));
-                    }
-                });
-        return slider;
+        return style;
     }
 
     /** A select field that steps to its next option on each press. */
@@ -180,8 +183,11 @@ final class Paper {
         return drawable;
     }
 
-    private static Drawable knob(SceneContext context, int rgba) {
-        var drawable = Terminal.box(context, rgba, rgba, 0, Outline.Style.NONE);
+    private static Drawable knob(SceneContext context, int rgba, int edge) {
+        var drawable =
+                edge == 0
+                        ? Terminal.box(context, rgba, rgba, 0, Outline.Style.NONE)
+                        : Terminal.box(context, rgba, edge, 2, Outline.Style.SOLID);
         drawable.setMinWidth(14);
         drawable.setMinHeight(14);
         return drawable;

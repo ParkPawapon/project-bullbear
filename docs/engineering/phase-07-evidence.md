@@ -1,5 +1,13 @@
 # BB-P07 · Charm shop and investigation integration
 
+## Integration with Phase 06
+
+The two original Phase 07 commits were replayed on main at 82ed6e7. The shop uses the same GameRun as banking. GameSession.openRound retains the Phase 06 credit policy and prepares news from the current passive effects. The integration test opens a round, deposits Coin, purchases a passive charm and a Truth Lens, reveals a visible report, settles three investments and verifies cumulative bank credit and charm carry into stage two.
+
+The original branch evidence below describes the earlier base. Catalog tuning, campaign balance and connecting the desktop preview to the live session remain open.
+
+## Original branch evidence
+
 **Partial delivery** · Windows x64 · 2026-12-07 (Asia/Bangkok)
 
 ## Baseline

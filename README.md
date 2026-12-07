@@ -117,3 +117,7 @@ The headless `GameSession` validates a portfolio, locks the stake, resolves the 
 ## Phase 06 banking and economy
 
 The headless engine enforces irreversible wallet-to-bank deposits (with an Option B 1-Coin planning reserve), marginal progressive interest, cap, additive minimum round income, read-only financial projections, and deterministic endless goal progression. Run `clean check` for oracle, integration, replay, and balance tests. [Architecture](docs/architecture/banking-economy.md) · [Economy decisions](docs/design/phase-06-economy-decisions.md) · [Balance report](docs/design/phase-06-balance-report.md) · [Evidence](docs/engineering/phase-06-evidence.md) · [Runbook](docs/engineering/phase-06-runbook.md)
+
+## Phase 07 charm shop and investigation
+
+The headless `GameSession.withCharmShop` factory composes the banking engine with passive charms, special-currency purchases, shop rotation and the charged Truth Lens. The desktop continues to demonstrate the preview flow. [Integration and verification](docs/engineering/phase-07-evidence.md)

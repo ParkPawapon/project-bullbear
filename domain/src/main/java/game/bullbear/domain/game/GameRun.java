@@ -20,6 +20,7 @@ import game.bullbear.domain.charm.ShopItem;
 import game.bullbear.domain.news.NewsSourceId;
 import java.util.EnumSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -32,6 +33,7 @@ public final class GameRun {
     private final GameCatalog catalog;
     private final Map<CharmDefinition.InstanceId, CharmDefinition.Owned> charms =
             new LinkedHashMap<>();
+    private final Set<CharmDefinition.InstanceId> truthLenses = new LinkedHashSet<>();
 
     private RoundKey key;
     private GamePhase phase = ROUND_ENTRY;
@@ -87,7 +89,8 @@ public final class GameRun {
                 List.copyOf(charms.values()),
                 shop,
                 Optional.ofNullable(commitment),
-                Optional.ofNullable(result));
+                Optional.ofNullable(result),
+                List.copyOf(truthLenses));
     }
 
     public void enter(RoundEntry input) {
@@ -197,44 +200,73 @@ public final class GameRun {
         return Optional.ofNullable(entry);
     }
 
-    /** The coordinator supplies intent only. The current offer determines the price. */
-    public void buyCharm(
+    private record Purchase(Shop remaining, boolean lens, SpecialCurrencyAmount balance) {}
+
+    public SpecialCurrencyAmount previewCharm(
+            RoundKey expected, long revision, Shop.SlotId slot, CharmDefinition.Id offer) {
+        return preparePurchase(expected, revision, slot, offer).balance();
+    }
+
+    private Purchase preparePurchase(
             RoundKey expected, long revision, Shop.SlotId slot, CharmDefinition.Id offer) {
         requireStable(expected);
         if (slot.number() > shop.slots().size()) {
             throw new GameRejection(STALE_INPUT);
         }
         Shop remaining = shop.consume(revision, slot, offer);
+        boolean lens = catalog.isTruthLens(offer);
         var definition = catalog.charms().get(offer);
-        if (charms.values().stream().anyMatch(charm -> charm.definitionId().equals(offer))) {
+        if (!lens
+                && charms.values().stream().anyMatch(charm -> charm.definitionId().equals(offer))) {
             throw new GameRejection(DUPLICATE_CHARM);
         }
-        if (charms.size() >= rules.inventoryCapacity()) {
+        if (lens
+                ? truthLenses.size() >= catalog.truthLensCapacity()
+                : charms.size() >= rules.inventoryCapacity()) {
             throw new GameRejection(INVENTORY_FULL);
         }
-        if (special.units() < definition.price().units()) {
+        var price = lens ? ShopItem.FACT_LENS.price() : definition.price();
+        if (special.units() < price.units()) {
             throw new GameRejection(INSUFFICIENT_SPECIAL);
         }
-        var balance = new SpecialCurrencyAmount(special.units() - definition.price().units());
+        return new Purchase(
+                remaining, lens, new SpecialCurrencyAmount(special.units() - price.units()));
+    }
+
+    /** The coordinator supplies intent only. The current offer determines the price. */
+    public void buyCharm(
+            RoundKey expected, long revision, Shop.SlotId slot, CharmDefinition.Id offer) {
+        var purchase = preparePurchase(expected, revision, slot, offer);
         long next = Math.incrementExact(lastCharmInstance);
         var id = new CharmDefinition.InstanceId(next);
-        var owned = new CharmDefinition.Owned(id, offer);
         var access = EnumSet.copyOf(visibleSources);
         ShopItem.find(offer)
                 .filter(
                         item ->
                                 item.effect() == ShopItem.Effect.ACCESS
-                                        && item.passive().equals(definition))
+                                        && item.passive().equals(catalog.charms().get(offer)))
                 .ifPresent(
                         item ->
                                 access.addAll(
                                         new CharmEffects(List.of(item))
                                                 .sources(rules.initialSources())));
-        charms.put(id, owned);
+        if (purchase.lens()) {
+            truthLenses.add(id);
+        } else {
+            charms.put(id, new CharmDefinition.Owned(id, offer));
+        }
         lastCharmInstance = next;
-        special = balance;
-        shop = remaining;
+        special = purchase.balance();
+        shop = purchase.remaining();
         visibleSources = access;
+    }
+
+    /** Trusted investigation coordinator has already checked the current article. */
+    public void consumeTruthLens(RoundKey expected, CharmDefinition.InstanceId unit) {
+        require(expected, PLANNING);
+        if (!truthLenses.remove(Objects.requireNonNull(unit))) {
+            throw new GameRejection(STALE_INPUT);
+        }
     }
 
     /** Trusted structural grant for testing ownership; actual purchase and effects live later. */

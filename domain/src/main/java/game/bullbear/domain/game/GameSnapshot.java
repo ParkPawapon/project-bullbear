@@ -24,11 +24,13 @@ public record GameSnapshot(
         List<CharmDefinition.Owned> charms,
         Shop shop,
         Optional<Investment.Commitment> commitment,
-        Optional<Result> result) {
+        Optional<Result> result,
+        List<CharmDefinition.InstanceId> truthLenses) {
     public GameSnapshot {
         visibleSources = Collections.unmodifiableSet(EnumSet.copyOf(visibleSources));
         visibleNews = List.copyOf(visibleNews);
         charms = List.copyOf(charms);
+        truthLenses = List.copyOf(truthLenses);
         Objects.requireNonNull(commitment);
         Objects.requireNonNull(result);
     }

@@ -3,6 +3,8 @@ package game.bullbear.application.news;
 import game.bullbear.application.market.MarketRandom;
 import game.bullbear.application.random.AddressedRandom;
 import game.bullbear.domain.charm.CharmEffects;
+import game.bullbear.domain.game.CharmDefinition;
+import game.bullbear.domain.game.GameRejection;
 import game.bullbear.domain.game.GameRules;
 import game.bullbear.domain.game.GameRun;
 import game.bullbear.domain.game.NewsClaim;
@@ -20,7 +22,9 @@ import game.bullbear.domain.news.NewsEdition;
 import game.bullbear.domain.news.NewsEngine;
 import game.bullbear.domain.news.NewsRules;
 import game.bullbear.domain.news.NewsSourceId;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.function.Function;
@@ -53,13 +57,15 @@ public final class NewsRoundSession {
     private final NewsDraws newsDraws;
     private final MarketRandom marketDraws;
     private final Function<RoundKey, Set<NewsSourceId>> entitlements;
+    private final GameRun game;
     private Accepted accepted;
     private Prepared prepared;
     private Proposal resolved;
+    private Map<NewsClaim.Id, Boolean> investigated = Map.of();
 
     public NewsRoundSession(
             RunId runId, long seed, GameRules gameRules, MarketRules marketRules, NewsRules rules) {
-        this(runId, seed, marketRules, rules, initialAccess(gameRules));
+        this(runId, seed, marketRules, rules, initialAccess(gameRules), null);
     }
 
     /** Reads access from the existing game owner on its coordinator thread. */
@@ -77,7 +83,8 @@ public final class NewsRoundSession {
                         throw unavailable();
                     }
                     return snapshot.visibleSources();
-                });
+                },
+                game);
     }
 
     private NewsRoundSession(
@@ -85,13 +92,15 @@ public final class NewsRoundSession {
             long seed,
             MarketRules marketRules,
             NewsRules rules,
-            Function<RoundKey, Set<NewsSourceId>> entitlements) {
+            Function<RoundKey, Set<NewsSourceId>> entitlements,
+            GameRun game) {
         this.rules = Objects.requireNonNull(rules);
         this.market = new MarketEngine(marketRules);
         this.newsDraws =
                 new AddressedRandom("bullbear-news-rng-v1", seed, rules.fingerprint())::draw;
         this.marketDraws = new MarketRandom(seed, marketRules);
         this.entitlements = entitlements;
+        this.game = game;
         this.accepted = new Accepted(market.initial(runId), NewsHistory.empty());
     }
 
@@ -101,6 +110,7 @@ public final class NewsRoundSession {
         newsDraws = previous.newsDraws;
         marketDraws = previous.marketDraws;
         entitlements = previous.entitlements;
+        game = previous.game;
         accepted = next;
     }
 
@@ -115,6 +125,7 @@ public final class NewsRoundSession {
         var context = market.prepare(accepted.market(), key, marketDraws);
         var edition = new NewsEngine(rules, effects).prepare(context, newsDraws);
         prepared = new Prepared(context, edition);
+        investigated = Map.of();
     }
 
     public synchronized NewsView view(RoundKey key, Language language) {
@@ -134,7 +145,43 @@ public final class NewsRoundSession {
                                                 source.label().select(language),
                                                 access.contains(source.id())))
                         .toList();
-        return new NewsView(key, articles, sources);
+        var observations =
+                articles.stream()
+                        .filter(article -> investigated.containsKey(article.claim().id()))
+                        .map(
+                                article ->
+                                        new NewsView.Observation(
+                                                article, investigated.get(article.claim().id())))
+                        .toList();
+        return new NewsView(key, articles, sources, observations);
+    }
+
+    /** Charges an owned unit and publishes only the selected visible article's existing truth. */
+    public synchronized NewsView.Observation investigate(
+            RoundKey key, CharmDefinition.InstanceId unit, NewsClaim.Id handle, Language language) {
+        Objects.requireNonNull(language);
+        if (game == null || resolved != null) {
+            throw new GameRejection(GameRejection.Reason.WRONG_PHASE);
+        }
+        var access = access(key);
+        var report =
+                requirePrepared(key).edition().articles().stream()
+                        .filter(article -> access.contains(article.claim().source()))
+                        .filter(article -> article.claim().id().equals(handle))
+                        .findFirst()
+                        .orElseThrow(
+                                () -> new GameRejection(GameRejection.Reason.CLAIM_UNAVAILABLE));
+        if (investigated.containsKey(handle)) {
+            throw new GameRejection(GameRejection.Reason.CLAIM_UNAVAILABLE);
+        }
+        var result =
+                new NewsView.Observation(NewsView.project(report, language), report.authentic());
+        var next = new LinkedHashMap<>(investigated);
+        next.put(handle, result.authentic());
+        var preparedObservations = Map.copyOf(next);
+        game.consumeTruthLens(key, unit);
+        investigated = preparedObservations;
+        return result;
     }
 
     public synchronized NewsView.Article article(
@@ -159,6 +206,7 @@ public final class NewsRoundSession {
         accepted = validateAcceptance(proposal);
         prepared = null;
         resolved = null;
+        investigated = Map.of();
         return accepted.market().snapshot();
     }
 

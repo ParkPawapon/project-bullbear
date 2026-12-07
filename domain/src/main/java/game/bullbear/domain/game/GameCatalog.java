@@ -1,5 +1,6 @@
 package game.bullbear.domain.game;
 
+import game.bullbear.domain.charm.ShopItem;
 import game.bullbear.domain.news.NewsSourceId;
 import game.bullbear.domain.stock.StockId;
 import java.util.Collections;
@@ -15,9 +16,21 @@ import java.util.Objects;
 public final class GameCatalog {
     private final Map<NewsSourceId, SourceDefinition> sources;
     private final Map<CharmDefinition.Id, CharmDefinition> charms;
+    private final int truthLensCapacity;
 
     public GameCatalog(
             List<SourceDefinition> sourceDefinitions, List<CharmDefinition> charmDefinitions) {
+        this(sourceDefinitions, charmDefinitions, 0);
+    }
+
+    public GameCatalog(
+            List<SourceDefinition> sourceDefinitions,
+            List<CharmDefinition> charmDefinitions,
+            int truthLensCapacity) {
+        if (truthLensCapacity != 0) {
+            GameRules.validateCapacity(truthLensCapacity);
+        }
+        this.truthLensCapacity = truthLensCapacity;
         var bySource = new EnumMap<NewsSourceId, SourceDefinition>(NewsSourceId.class);
         for (var source : sourceDefinitions) {
             if (bySource.putIfAbsent(source.id(), source) != null) {
@@ -29,6 +42,9 @@ public final class GameCatalog {
         }
         var byCharm = new LinkedHashMap<CharmDefinition.Id, CharmDefinition>();
         for (var charm : charmDefinitions) {
+            if (truthLensCapacity > 0 && charm.id().equals(ShopItem.FACT_LENS.id())) {
+                throw new IllegalArgumentException("Truth Lens uses consumable storage");
+            }
             if (byCharm.putIfAbsent(charm.id(), charm) != null) {
                 throw new IllegalArgumentException("Duplicate charm definition");
             }
@@ -52,6 +68,20 @@ public final class GameCatalog {
     void requireCharm(CharmDefinition.Id id) {
         if (!charms.containsKey(id)) {
             throw new IllegalArgumentException("Unknown charm definition");
+        }
+    }
+
+    boolean isTruthLens(CharmDefinition.Id id) {
+        return truthLensCapacity > 0 && ShopItem.FACT_LENS.id().equals(id);
+    }
+
+    int truthLensCapacity() {
+        return truthLensCapacity;
+    }
+
+    void requireOffer(CharmDefinition.Id id) {
+        if (!isTruthLens(id)) {
+            requireCharm(id);
         }
     }
 

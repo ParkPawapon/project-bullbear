@@ -48,7 +48,7 @@ public record Shop(long revision, List<Optional<CharmDefinition.Id>> slots) {
             throw new IllegalArgumentException("Replacement must cover every shop slot");
         }
         for (var offer : offers) {
-            offer.ifPresent(catalog::requireCharm);
+            offer.ifPresent(catalog::requireOffer);
         }
     }
 

@@ -10,10 +10,15 @@ import java.util.List;
 import java.util.OptionalInt;
 
 /** Allowlisted player projections for a single locale. */
-public record NewsView(RoundKey key, List<Article> articles, List<Source> sources) {
+public record NewsView(
+        RoundKey key,
+        List<Article> articles,
+        List<Source> sources,
+        List<Observation> investigations) {
     public NewsView {
         articles = List.copyOf(articles);
         sources = List.copyOf(sources);
+        investigations = List.copyOf(investigations);
     }
 
     public record Article(NewsClaim claim, Category category, String headline) {}

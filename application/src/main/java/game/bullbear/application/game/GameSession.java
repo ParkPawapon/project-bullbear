@@ -34,10 +34,12 @@ import game.bullbear.domain.game.RoundEntry;
 import game.bullbear.domain.game.RoundKey;
 import game.bullbear.domain.game.RunId;
 import game.bullbear.domain.game.Shop;
+import game.bullbear.domain.game.SpecialCurrencyAmount;
 import game.bullbear.domain.market.MarketRules;
 import game.bullbear.domain.news.HeadlineCatalog.Language;
 import game.bullbear.domain.news.NewsRules;
 import game.bullbear.domain.stock.StockId;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
@@ -73,6 +75,7 @@ public final class GameSession {
             RoundPreparer roundPreparer) {}
 
     private static final int MAX_DEPOSIT_RECEIPTS = 64;
+    private static final int TRUTH_LENS_CAPACITY = 2;
 
     private final GameRules rules;
     private final GameCatalog catalog;
@@ -138,7 +141,16 @@ public final class GameSession {
             EconomyRules economy,
             CreditEvaluator creditEvaluator,
             RoundPreparer roundPreparer) {
-        this(rules, catalog, seed, market, news, rewards, economy, creditEvaluator, roundPreparer,
+        this(
+                rules,
+                catalog,
+                seed,
+                market,
+                news,
+                rewards,
+                economy,
+                creditEvaluator,
+                roundPreparer,
                 List.of());
     }
 
@@ -171,28 +183,41 @@ public final class GameSession {
                         Objects.requireNonNull(roundPreparer));
     }
 
-    private static List<NewsClaim> prepareClaims(NewsRoundSession simulation, RoundKey key, CharmEffects effects) {
+    private static List<NewsClaim> prepareClaims(
+            NewsRoundSession simulation, RoundKey key, CharmEffects effects) {
         simulation.prepare(key, effects);
         return simulation.view(key, Language.EN).articles().stream()
                 .map(NewsView.Article::claim)
                 .toList();
     }
 
-    /** Opt-in headless composition for the Phase 07 passive catalog. */
+    /** Opt-in headless composition for the Phase 07 shop catalog. */
     public static GameSession withCharmShop(
             GameRules rules,
             long seed,
             MarketRules market,
             NewsRules news,
             PortfolioPayout.RewardPolicy rewards) {
-        var items = Arrays.stream(ShopItem.values()).filter(item -> !item.consumable()).toList();
+        var items = List.of(ShopItem.values());
         var catalog =
                 new GameCatalog(
                         news.sources().stream().map(NewsRules.Source::definition).toList(),
-                        items.stream().map(ShopItem::passive).toList());
+                        items.stream()
+                                .filter(item -> !item.consumable())
+                                .map(ShopItem::passive)
+                                .toList(),
+                        TRUTH_LENS_CAPACITY);
         return new GameSession(
-                rules, catalog, seed, market, news, rewards, EconomyTuning.provisional(),
-                RoundCreditCalculator::calculateForRound, GameSession::prepareClaims, items);
+                rules,
+                catalog,
+                seed,
+                market,
+                news,
+                rewards,
+                EconomyTuning.provisional(),
+                RoundCreditCalculator::calculateForRound,
+                GameSession::prepareClaims,
+                items);
     }
 
     public synchronized GameSnapshot start(RunId id) {
@@ -249,20 +274,78 @@ public final class GameSession {
                 state.charms(),
                 state.shop(),
                 state.commitment(),
-                state.result());
+                state.result(),
+                state.truthLenses());
+    }
+
+    public synchronized NewsView.Observation investigate(
+            RoundKey key,
+            CharmDefinition.InstanceId unit,
+            NewsClaim.Id article,
+            Language language) {
+        requirePhase(key, PLANNING);
+        return requireRounds().investigate(key, unit, article, language);
     }
 
     public synchronized GameSnapshot buyCharm(
             RoundKey key, long revision, Shop.SlotId slot, CharmDefinition.Id offer) {
-        requireRounds();
-        if (!trading.shop().charmShopEnabled()) {
-            throw new GameRejection(WRONG_PHASE);
-        }
+        requireCharmShop();
         try {
             run.buyCharm(key, revision, slot, offer);
             return project(run.snapshot());
         } catch (ArithmeticException outOfRange) {
             throw new GameRejection(NUMERICAL_LIMIT);
+        }
+    }
+
+    public synchronized CharmShopView charmShop(Language language) {
+        requireCharmShop();
+        Objects.requireNonNull(language);
+        var state = run.snapshot();
+        var slots = new ArrayList<CharmShopView.Slot>();
+        int number = 0;
+        for (var entry : state.shop().slots()) {
+            var slot = new Shop.SlotId(++number);
+            slots.add(
+                    new CharmShopView.Slot(
+                            slot, entry.map(id -> offer(state, slot, id, language))));
+        }
+        return new CharmShopView(
+                state.key(),
+                state.shop().revision(),
+                state.special(),
+                slots,
+                rules.inventoryCapacity(),
+                TRUTH_LENS_CAPACITY,
+                state.charms().size(),
+                state.truthLenses().size());
+    }
+
+    private CharmShopView.Offer offer(
+            GameSnapshot state, Shop.SlotId slot, CharmDefinition.Id id, Language language) {
+        var item = ShopItem.find(id).orElseThrow();
+        Optional<SpecialCurrencyAmount> balance = Optional.empty();
+        Optional<GameRejection.Reason> rejection = Optional.empty();
+        try {
+            balance = Optional.of(run.previewCharm(state.key(), state.shop().revision(), slot, id));
+        } catch (GameRejection blocked) {
+            rejection = Optional.of(blocked.reason());
+        }
+        return new CharmShopView.Offer(
+                id,
+                item.consumable(),
+                item.rarity(),
+                item.price(),
+                item.label().select(language),
+                item.description().select(language),
+                balance,
+                rejection);
+    }
+
+    private void requireCharmShop() {
+        requireRounds();
+        if (!trading.shop().charmShopEnabled()) {
+            throw new GameRejection(WRONG_PHASE);
         }
     }
 
@@ -295,8 +378,9 @@ public final class GameSession {
             var credit = trading.creditEvaluator().evaluate(key, state.bank(), trading.economy());
             // Validate prospective credit and wallet range before preparing market/news.
             state.wallet().plus(credit.total());
-            var claims = trading.roundPreparer().prepare(simulation, key,
-                    new CharmEffects(ownedPassives(state)));
+            var claims =
+                    trading.roundPreparer()
+                            .prepare(simulation, key, new CharmEffects(ownedPassives(state)));
             run.enter(new RoundEntry(key, credit.interest(), credit.minimumIncome(), claims));
             var entered = run.snapshot();
             lastEntryCredit =

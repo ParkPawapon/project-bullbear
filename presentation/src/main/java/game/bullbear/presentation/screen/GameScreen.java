@@ -31,7 +31,7 @@ public final class GameScreen extends ScreenAdapter {
     private final Map<SceneId, SceneView> scenes = new EnumMap<>(SceneId.class);
     private final Group layer = new Group();
     private final SceneContext context;
-    private int focus = -1;
+    private final FocusRing focus = new FocusRing();
     private boolean disposed;
 
     public GameScreen(Skin skin, UiStrings strings, GameDesignCatalog catalog, String version) {
@@ -184,7 +184,7 @@ public final class GameScreen extends ScreenAdapter {
         stage.setKeyboardFocus(null);
         stage.setScrollFocus(null);
         SceneLayer.reset(layer);
-        focus = -1;
+        focus.reset();
         context.resetFocus();
         scenes.get(flow.current()).build(layer, context);
     }
@@ -235,28 +235,12 @@ public final class GameScreen extends ScreenAdapter {
 
     /** Moves keyboard focus through the scene's controls; focus lights them like the pointer. */
     void moveFocus(int step) {
-        var targets = context.focusables();
-        if (targets.isEmpty()) {
-            return;
-        }
-        if (focus >= 0 && focus < targets.size()) {
-            targets.get(focus).keyboard(false);
-        }
-        focus =
-                focus < 0
-                        ? (step > 0 ? 0 : targets.size() - 1)
-                        : Math.floorMod(focus + step, targets.size());
-        targets.get(focus).keyboard(true);
+        focus.move(context.focusables(), step);
     }
 
     /** Presses the focused control, as Enter or Space does. */
     boolean pressFocused() {
-        var targets = context.focusables();
-        if (focus < 0 || focus >= targets.size()) {
-            return false;
-        }
-        targets.get(focus).press().run();
-        return true;
+        return focus.press(context.focusables());
     }
 
     /** Builds every scene through the same views the player reaches, then returns home. */

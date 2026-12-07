@@ -1,0 +1,42 @@
+# BB-P07 · Passive shop integration
+
+**Partial delivery** · Windows x64 · 2026-12-07 (Asia/Bangkok)
+
+## Baseline
+
+The first work pass used main at `48b554a` and verified 314 tests. The Phase 05 branch subsequently became available. This integration builds on `bf045eec524460e98cc1e9acd0d51c92713ab911` from `feature/phase-05-investment-settlement`. Its upstream evidence records 352 tests. The initial checkout had no staged changes. This delivery stages only the Phase 07 code, tests and this report.
+
+Phase 05 provides a serialized GameSession, prepared news and market, PortfolioPayout, trusted reward policy, retry and shop rotation acceptance. Phase 06 banking remains pending. GameSession can open the first round without caller-supplied income and retains the trusted later-round credit seam. The full-wallet deposit hazard, interest, minimum income and stage progression verification remain Phase 06 dependencies.
+
+GAME_DESIGN.md SHA-256 before and after was `B604FB3EA4AE95AC3942F52FDD089CF4D06DFC39D1A9820288FF96B20BFC06D0`. Wrapper, lock files, verification metadata and coverage thresholds are unchanged.
+
+## Delivered
+
+| Area | Implementation |
+|---|---|
+| Catalog | ShopItem contains 18 provisional passives with bilingual text, price and rarity plus the inactive Truth Lens definition. Defensive, focus, bank and temporary-access variants are deferred. |
+| Purchase | GameSession.withCharmShop enables the headless passive shop. GameRun owns price lookup, stable phase guard, round and offer checks, duplicate and capacity limits, special debit and slot vacancy. Purchases never debit Coin. Existing GameSession construction retains Phase 05 behavior. |
+| Rotation | ShopOffers calls ShopSampler for this catalog. Independent addressed draws, canonical IDs, tier weights 50/28/15/6, no duplicates or owned passives, and empty slots when exhausted. Rotation publishes with accepted payout. |
+| News | An access charm extends the current safe projection from the frozen edition. Locked sources are resolved against the original initial-source set. Count, credibility and gain are read at the next preparation. Previously accepted history stays unchanged. Count is capped at edition capacity, credibility preserves higher base values and relative gain is bounded by the existing market impact limit. |
+| Investment | Lock freezes eligible bonus using exact allocation ratios. Apply a maximum 3000 bps to strictly positive base net Coin profit, floor once, preserve per-stock returns and expose the separate increment. Award special once from final net profit using the Phase 05 reward policy. |
+
+The catalog and thresholds are provisional. Review pricing, reward interaction and news tuning before merge.
+
+## Verification
+
+Microsoft JDK 21.0.13.1, checked-in Gradle 9.9.3 on Windows x64. The latest local `gradlew.bat --offline clean check` passed architecture, tests, Spotless, SpotBugs and JaCoCo. There were 364 tests with zero failures, errors or skips (101 domain, 37 application, 201 presentation, 25 desktop).
+
+- CharmShopIntegrationTest exercises real reward-to-purchase, currency separation, stale and insufficient special rejection, once-only rotation, access projection without changing frozen market outcomes, and separate profit bonus and reward accounting.
+- CharmEffectsTest compares 10,001 payouts to a BigDecimal oracle and tests concentration boundaries, stacking and overflow.
+- ShopSamplerTest verifies catalog-order independence over 1,000 revisions. In a separate sampler-only run with the full candidate catalog, seed 77 first-slot counts over revisions 0–9999 were 5090 common, 2815 uncommon, 1524 rare and 571 epic. That sampler experiment includes the inactive Lens and is not the live passive shop distribution.
+- The earlier Windows foundation launcher, OSV and Gitleaks checks applied to the first pass. Hosted CI, final platform smoke and security scans are pending for this push.
+
+```powershell
+.\gradlew.bat clean check
+.\gradlew.bat :application:test --tests '*CharmShopIntegrationTest' --tests '*ShopSamplerTest' :domain:test --tests '*CharmEffectsTest'
+Get-FileHash GAME_DESIGN.md
+```
+
+## Remaining
+
+Truth Lens purchase, separate inventory and authorized consume/reveal are not enabled. A full legal stage, campaign/endless replay, fault injection for the charged reveal and balance trials remain open. Reconcile Phase 06 with the same GameRun before claiming a full vertical slice, and obtain design and independent review before sign-off.

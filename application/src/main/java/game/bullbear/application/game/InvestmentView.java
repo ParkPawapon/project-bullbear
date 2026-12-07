@@ -106,7 +106,8 @@ public final class InvestmentView {
             SpecialCurrencyAmount reward,
             SpecialCurrencyAmount specialAfterSettlement,
             List<StockResult> stocks,
-            NewsView.AcceptedEdition observations) {
+            NewsView.AcceptedEdition observations,
+            CoinAmount charmBonus) {
         public Result {
             stocks = List.copyOf(stocks);
         }

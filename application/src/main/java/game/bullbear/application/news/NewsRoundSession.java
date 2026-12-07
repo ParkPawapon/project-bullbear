@@ -2,6 +2,7 @@ package game.bullbear.application.news;
 
 import game.bullbear.application.market.MarketRandom;
 import game.bullbear.application.random.AddressedRandom;
+import game.bullbear.domain.charm.CharmEffects;
 import game.bullbear.domain.game.GameRules;
 import game.bullbear.domain.game.GameRun;
 import game.bullbear.domain.game.NewsClaim;
@@ -48,7 +49,6 @@ public final class NewsRoundSession {
     }
 
     private final NewsRules rules;
-    private final NewsEngine news;
     private final MarketEngine market;
     private final NewsDraws newsDraws;
     private final MarketRandom marketDraws;
@@ -87,7 +87,6 @@ public final class NewsRoundSession {
             NewsRules rules,
             Function<RoundKey, Set<NewsSourceId>> entitlements) {
         this.rules = Objects.requireNonNull(rules);
-        this.news = new NewsEngine(rules);
         this.market = new MarketEngine(marketRules);
         this.newsDraws =
                 new AddressedRandom("bullbear-news-rng-v1", seed, rules.fingerprint())::draw;
@@ -98,7 +97,6 @@ public final class NewsRoundSession {
 
     private NewsRoundSession(NewsRoundSession previous, Accepted next) {
         rules = previous.rules;
-        news = previous.news;
         market = previous.market;
         newsDraws = previous.newsDraws;
         marketDraws = previous.marketDraws;
@@ -107,11 +105,15 @@ public final class NewsRoundSession {
     }
 
     public synchronized void prepare(RoundKey key) {
+        prepare(key, new CharmEffects(List.of()));
+    }
+
+    public synchronized void prepare(RoundKey key, CharmEffects effects) {
         if (prepared != null && prepared.edition().key().equals(key)) {
             return;
         }
         var context = market.prepare(accepted.market(), key, marketDraws);
-        var edition = news.prepare(context, newsDraws);
+        var edition = new NewsEngine(rules, effects).prepare(context, newsDraws);
         prepared = new Prepared(context, edition);
     }
 

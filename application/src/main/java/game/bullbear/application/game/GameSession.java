@@ -14,9 +14,12 @@ import static game.bullbear.domain.game.GameRejection.Reason.WRONG_PHASE;
 
 import game.bullbear.application.news.NewsRoundSession;
 import game.bullbear.application.news.NewsView;
+import game.bullbear.domain.charm.CharmEffects;
+import game.bullbear.domain.charm.ShopItem;
 import game.bullbear.domain.economy.EconomyRules;
 import game.bullbear.domain.economy.EconomyTuning;
 import game.bullbear.domain.economy.RoundCreditCalculator;
+import game.bullbear.domain.game.CharmDefinition;
 import game.bullbear.domain.game.CoinAmount;
 import game.bullbear.domain.game.GameCatalog;
 import game.bullbear.domain.game.GamePhase;
@@ -30,6 +33,7 @@ import game.bullbear.domain.game.PortfolioPayout;
 import game.bullbear.domain.game.RoundEntry;
 import game.bullbear.domain.game.RoundKey;
 import game.bullbear.domain.game.RunId;
+import game.bullbear.domain.game.Shop;
 import game.bullbear.domain.market.MarketRules;
 import game.bullbear.domain.news.HeadlineCatalog.Language;
 import game.bullbear.domain.news.NewsRules;
@@ -41,6 +45,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /** Serializes active game commands and snapshots under one monitor. */
 public final class GameSession {
@@ -51,7 +57,7 @@ public final class GameSession {
 
     @FunctionalInterface
     interface RoundPreparer {
-        List<NewsClaim> prepare(NewsRoundSession simulation, RoundKey key);
+        List<NewsClaim> prepare(NewsRoundSession simulation, RoundKey key, CharmEffects effects);
     }
 
     private record DepositReceipt(RoundKey key, CoinAmount amount, GameSnapshot acceptedSnapshot) {}
@@ -82,6 +88,7 @@ public final class GameSession {
     private NewsRoundSession rounds;
     private InvestmentView.Result lastResult;
     private FinancialView.EntryCredit lastEntryCredit;
+    private Optional<CharmEffects.FrozenBonus> lockedBonus = Optional.empty();
 
     public GameSession(GameRules rules, GameCatalog catalog) {
         this.rules = Objects.requireNonNull(rules);
@@ -131,6 +138,21 @@ public final class GameSession {
             EconomyRules economy,
             CreditEvaluator creditEvaluator,
             RoundPreparer roundPreparer) {
+        this(rules, catalog, seed, market, news, rewards, economy, creditEvaluator, roundPreparer,
+                List.of());
+    }
+
+    private GameSession(
+            GameRules rules,
+            GameCatalog catalog,
+            long seed,
+            MarketRules market,
+            NewsRules news,
+            PortfolioPayout.RewardPolicy rewards,
+            EconomyRules economy,
+            CreditEvaluator creditEvaluator,
+            RoundPreparer roundPreparer,
+            List<ShopItem> items) {
         this.rules = Objects.requireNonNull(rules);
         this.catalog = Objects.requireNonNull(catalog);
         if (rules.startingCoin().units() <= 0) {
@@ -144,16 +166,33 @@ public final class GameSession {
                         Objects.requireNonNull(news),
                         Objects.requireNonNull(rewards),
                         Objects.requireNonNull(economy),
-                        new ShopOffers(catalog, seed),
+                        new ShopOffers(catalog, seed, items),
                         Objects.requireNonNull(creditEvaluator),
                         Objects.requireNonNull(roundPreparer));
     }
 
-    private static List<NewsClaim> prepareClaims(NewsRoundSession simulation, RoundKey key) {
-        simulation.prepare(key);
+    private static List<NewsClaim> prepareClaims(NewsRoundSession simulation, RoundKey key, CharmEffects effects) {
+        simulation.prepare(key, effects);
         return simulation.view(key, Language.EN).articles().stream()
                 .map(NewsView.Article::claim)
                 .toList();
+    }
+
+    /** Opt-in headless composition for the Phase 07 passive catalog. */
+    public static GameSession withCharmShop(
+            GameRules rules,
+            long seed,
+            MarketRules market,
+            NewsRules news,
+            PortfolioPayout.RewardPolicy rewards) {
+        var items = Arrays.stream(ShopItem.values()).filter(item -> !item.consumable()).toList();
+        var catalog =
+                new GameCatalog(
+                        news.sources().stream().map(NewsRules.Source::definition).toList(),
+                        items.stream().map(ShopItem::passive).toList());
+        return new GameSession(
+                rules, catalog, seed, market, news, rewards, EconomyTuning.provisional(),
+                RoundCreditCalculator::calculateForRound, GameSession::prepareClaims, items);
     }
 
     public synchronized GameSnapshot start(RunId id) {
@@ -180,11 +219,60 @@ public final class GameSession {
         lastResult = null;
         lastEntryCredit = null;
         depositReceipts.clear();
+        lockedBonus = Optional.empty();
         return initial;
     }
 
     public synchronized Optional<GameSnapshot> view() {
-        return Optional.ofNullable(run).map(GameRun::snapshot);
+        return Optional.ofNullable(run).map(GameRun::snapshot).map(this::project);
+    }
+
+    private GameSnapshot project(GameSnapshot state) {
+        if (trading == null
+                || !trading.shop().charmShopEnabled()
+                || (state.phase() != PLANNING && state.phase() != INVESTMENT_COMMITTED)) {
+            return state;
+        }
+        var claims =
+                rounds.view(state.key(), Language.EN).articles().stream()
+                        .map(NewsView.Article::claim)
+                        .toList();
+        return new GameSnapshot(
+                state.key(),
+                state.phase(),
+                state.goal(),
+                state.wallet(),
+                state.bank(),
+                state.special(),
+                state.visibleSources(),
+                claims,
+                state.charms(),
+                state.shop(),
+                state.commitment(),
+                state.result());
+    }
+
+    public synchronized GameSnapshot buyCharm(
+            RoundKey key, long revision, Shop.SlotId slot, CharmDefinition.Id offer) {
+        requireRounds();
+        if (!trading.shop().charmShopEnabled()) {
+            throw new GameRejection(WRONG_PHASE);
+        }
+        try {
+            run.buyCharm(key, revision, slot, offer);
+            return project(run.snapshot());
+        } catch (ArithmeticException outOfRange) {
+            throw new GameRejection(NUMERICAL_LIMIT);
+        }
+    }
+
+    private Set<ShopItem> ownedPassives(GameSnapshot state) {
+        if (!trading.shop().charmShopEnabled()) {
+            return Set.of();
+        }
+        return state.charms().stream()
+                .map(charm -> ShopItem.find(charm.definitionId()).orElseThrow())
+                .collect(Collectors.toUnmodifiableSet());
     }
 
     public synchronized Optional<String> economyFingerprint() {
@@ -207,7 +295,8 @@ public final class GameSession {
             var credit = trading.creditEvaluator().evaluate(key, state.bank(), trading.economy());
             // Validate prospective credit and wallet range before preparing market/news.
             state.wallet().plus(credit.total());
-            var claims = trading.roundPreparer().prepare(simulation, key);
+            var claims = trading.roundPreparer().prepare(simulation, key,
+                    new CharmEffects(ownedPassives(state)));
             run.enter(new RoundEntry(key, credit.interest(), credit.minimumIncome(), claims));
             var entered = run.snapshot();
             lastEntryCredit =
@@ -231,7 +320,7 @@ public final class GameSession {
     public synchronized InvestmentView.Current current(Language language) {
         Objects.requireNonNull(language);
         var simulation = requireRounds();
-        var state = run.snapshot();
+        var state = project(run.snapshot());
         var news =
                 state.phase() == PLANNING || state.phase() == INVESTMENT_COMMITTED
                         ? Optional.of(simulation.view(state.key(), language))
@@ -256,12 +345,14 @@ public final class GameSession {
 
     public synchronized InvestmentView.Result confirmInvestment(
             RoundKey key, Investment.Allocation allocation) {
-        requirePhase(key, PLANNING);
+        var state = requirePhase(key, PLANNING);
         requireRounds();
         if (allocation.amounts().isEmpty()) {
             throw new GameRejection(INVALID_ALLOCATION);
         }
+        var nextBonus = new CharmEffects(ownedPassives(state)).freeze(allocation);
         run.commit(key, allocation);
+        lockedBonus = Optional.of(nextBonus);
         return acceptCommitted(run.snapshot());
     }
 
@@ -285,14 +376,18 @@ public final class GameSession {
                         bps.put(stock, move.returnBps());
                         directions.put(stock, direction(move.returnBps()));
                     });
-            var payout = PortfolioPayout.calculate(commitment.allocation(), bps, trading.rewards());
+            var payout =
+                    PortfolioPayout.calculate(
+                            commitment.allocation(), bps, trading.rewards(), lockedBonus);
             var settlement =
                     new Investment.Settlement(
                             commitment,
                             directions,
                             payout.returned(),
                             payout.reward(),
-                            trading.shop().rotation(locked.key(), locked.shop()));
+                            trading.shop()
+                                    .rotation(locked.key(), locked.shop(), ownedPassives(locked)),
+                            payout.charmBonus());
             var stocks =
                     Arrays.stream(StockId.values())
                             .map(
@@ -320,13 +415,15 @@ public final class GameSession {
                             payout.reward(),
                             locked.special().plus(payout.reward()),
                             stocks,
-                            successor.latestObservation(Language.EN));
+                            successor.latestObservation(Language.EN),
+                            payout.charmBonus());
 
             // GameRun validates its money and shop transition before writing. The remaining
             // assignments cannot fail, and every reader observes them under this monitor.
             run.settle(settlement);
             rounds = successor;
             lastResult = result;
+            lockedBonus = Optional.empty();
             return result;
         } catch (ArithmeticException outOfRange) {
             throw new GameRejection(NUMERICAL_LIMIT);
@@ -368,7 +465,7 @@ public final class GameSession {
         requireRounds();
         try {
             run.deposit(key, amount);
-            return run.snapshot();
+            return project(run.snapshot());
         } catch (ArithmeticException outOfRange) {
             throw new GameRejection(NUMERICAL_LIMIT);
         }

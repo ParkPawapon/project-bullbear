@@ -1,5 +1,6 @@
 package game.bullbear.domain.game;
 
+import game.bullbear.domain.charm.CharmEffects.FrozenBonus;
 import game.bullbear.domain.stock.StockId;
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -8,6 +9,7 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.Map;
+import java.util.Optional;
 
 /** Exact whole-Coin accounting for effective, already bounded market returns. */
 public final class PortfolioPayout {
@@ -41,7 +43,8 @@ public final class PortfolioPayout {
             CoinAmount stake,
             CoinAmount totalReturned,
             Map<StockId, CoinAmount> returned,
-            SpecialCurrencyAmount reward) {
+            SpecialCurrencyAmount reward,
+            CoinAmount charmBonus) {
         public Result {
             var ordered = new EnumMap<StockId, CoinAmount>(StockId.class);
             ordered.putAll(Map.copyOf(returned));
@@ -73,6 +76,14 @@ public final class PortfolioPayout {
             Investment.Allocation allocation,
             Map<StockId, Integer> returnsBps,
             RewardPolicy rewards) {
+        return calculate(allocation, returnsBps, rewards, Optional.empty());
+    }
+
+    public static Result calculate(
+            Investment.Allocation allocation,
+            Map<StockId, Integer> returnsBps,
+            RewardPolicy rewards,
+            Optional<FrozenBonus> effects) {
         CoinAmount stake = allocation.total();
         if (stake.units() == 0) {
             throw new IllegalArgumentException("A positive stake is required");
@@ -113,7 +124,10 @@ public final class PortfolioPayout {
             long units = leg.quotient() + (index < residual ? 1 : 0);
             returned.put(leg.stock(), new CoinAmount(units));
         }
+        var base = new CoinAmount(payout);
+        var bonus = effects.map(effect -> effect.bonus(base)).orElse(CoinAmount.ZERO);
+        var total = base.plus(bonus);
         return new Result(
-                stake, new CoinAmount(payout), returned, rewards.award(payout - stake.units()));
+                stake, total, returned, rewards.award(total.units() - stake.units()), bonus);
     }
 }

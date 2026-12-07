@@ -39,7 +39,7 @@ public record GameRules(
         validateCapacity(shopSlots);
     }
 
-    static void validateCapacity(int capacity) {
+    public static void validateCapacity(int capacity) {
         if (capacity < 1 || capacity > MAX_CAPACITY) {
             throw new IllegalArgumentException("Capacity must be between 1 and " + MAX_CAPACITY);
         }

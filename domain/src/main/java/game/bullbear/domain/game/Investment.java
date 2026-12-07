@@ -49,7 +49,17 @@ public final class Investment {
             Map<StockId, Movement> movements,
             Map<StockId, CoinAmount> returned,
             SpecialCurrencyAmount reward,
-            Optional<Shop.Rotation> rotation) {
+            Optional<Shop.Rotation> rotation,
+            CoinAmount charmBonus) {
+        public Settlement(
+                Commitment commitment,
+                Map<StockId, Movement> movements,
+                Map<StockId, CoinAmount> returned,
+                SpecialCurrencyAmount reward,
+                Optional<Shop.Rotation> rotation) {
+            this(commitment, movements, returned, reward, rotation, CoinAmount.ZERO);
+        }
+
         public Settlement {
             movements = Collections.unmodifiableMap(stockMap(movements));
             returned = Collections.unmodifiableMap(stockMap(returned));
@@ -61,16 +71,19 @@ public final class Investment {
                 throw new IllegalArgumentException(
                         "Returns must cover exactly the invested stocks");
             }
-            long change =
-                    Math.subtractExact(
-                            totalOf(returned).units(), commitment.allocation().total().units());
+            var base = totalOf(returned);
+            long baseProfit = base.units() - commitment.allocation().total().units();
+            if (charmBonus.units() > 0 && baseProfit <= 0) {
+                throw new IllegalArgumentException("A charm bonus requires a base profit");
+            }
+            long change = base.plus(charmBonus).units() - commitment.allocation().total().units();
             if (reward.units() > 0 && change <= 0) {
                 throw new IllegalArgumentException("A reward requires a profit");
             }
         }
 
         public CoinAmount totalReturned() {
-            return totalOf(returned);
+            return totalOf(returned).plus(charmBonus);
         }
 
         public long profitOrLoss() {

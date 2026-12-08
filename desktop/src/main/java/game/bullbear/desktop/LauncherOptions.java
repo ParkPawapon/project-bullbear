@@ -5,6 +5,7 @@ enum LauncherOptions {
     HELP,
     VERSION,
     DIAGNOSTICS,
+    PREVIEW,
     SMOKE_TEST;
 
     static LauncherOptions parse(String[] args) {
@@ -18,6 +19,7 @@ enum LauncherOptions {
             case "--help" -> HELP;
             case "--version" -> VERSION;
             case "--diagnostics" -> DIAGNOSTICS;
+            case "--preview" -> PREVIEW;
             case "--smoke-test" -> SMOKE_TEST;
             default -> throw new IllegalArgumentException("Unknown option: " + args[0]);
         };

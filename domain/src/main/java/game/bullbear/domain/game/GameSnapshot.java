@@ -38,7 +38,17 @@ public record GameSnapshot(
     public boolean campaignWon() {
         return key.endless()
                 || (key.stage() == RoundKey.CAMPAIGN_STAGES
-                        && (phase == GamePhase.VICTORY || phase == GamePhase.FINISHED));
+                        && (phase == GamePhase.VICTORY
+                                || phase == GamePhase.FINISHED
+                                || phase == GamePhase.LIMIT_REACHED));
+    }
+
+    public boolean canAdvanceEndless() {
+        return phase == GamePhase.VICTORY
+                || (key.endless()
+                        && key.finalRound()
+                        && phase == GamePhase.POST_RESULT
+                        && bank.compareTo(goal) >= 0);
     }
 
     public record Result(

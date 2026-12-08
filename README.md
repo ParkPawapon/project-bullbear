@@ -1,6 +1,6 @@
 # Bullbear
 
-Bullbear is a fictional investing roguelite for desktop computers. The game opens full screen at the desk, the hub of every scene in the [scene map](https://www.figma.com/design/oSLBmIgVWxejnK8EfrD0YD). The screens show the design's placeholder values; the game mechanics behind them are separate work.
+Bullbear is a fictional investing roguelite for desktop computers. The launcher opens the playable Normal campaign. Use `--preview` to open the original desk and [scene map](https://www.figma.com/design/oSLBmIgVWxejnK8EfrD0YD) walkthrough.
 
 ตัวเกมระยะ Foundation เปิดหน้าต่างและสลับหน้าได้ ระบบลงทุนและระบบเล่นจริงอยู่ในเฟสถัดไป
 
@@ -84,9 +84,9 @@ Click the objects on the desk: the monitor plays, the ledger opens settings, the
 
 ## Scenes
 
-Every frame of the scene map has a scene. The desk is home: the monitor plays, the ledger opens settings, the contract shows the terms, an idol explains its charm and the door asks before you leave. On the monitor a round runs round start → news.net → stocks.exe → confirm → market reveal → result, with bank.exe and shop.exe beside them; round three closes the stage through the review into stage cleared, game over or victory, and victory can continue into endless rounds.
+With `--preview`, every frame of the scene map has a scene. The desk is home: the monitor plays, the ledger opens settings, the contract shows the terms, an idol explains its charm and the door asks before you leave. On the monitor a round runs round start → news.net → stocks.exe → confirm → market reveal → result, with bank.exe and shop.exe beside them; round three closes the stage through the review into stage cleared, game over or victory, and victory can continue into endless rounds.
 
-The screens show the design's placeholder values (`[Coin]`, `[goal]`, `[headline]`). They keep only interface state such as typed amounts, the shop's sold slots and the ledger's choices; game rules, money and outcomes stay in the domain for later phases. Until then the stage review lets you pick which ending to see. The ledger's LENS row switches the room between the design's fine, chunky and clean lens.
+The screens show the design's placeholder values (`[Coin]`, `[goal]`, `[headline]`). They keep only interface state such as typed amounts, the shop's sold slots and the ledger's choices; the live campaign uses the domain for rules, balances and outcomes. The walkthrough's stage review lets you pick which sample ending to see. The ledger's LENS row switches the room between the design's fine, chunky and clean lens.
 
 ## CI archives and contributions
 
@@ -120,4 +120,10 @@ The headless engine enforces irreversible wallet-to-bank deposits (with an Optio
 
 ## Phase 07 charm shop and investigation
 
-The headless `GameSession.withCharmShop` factory composes the banking engine with passive charms, special-currency purchases, shop rotation and the charged Truth Lens. The desktop continues to demonstrate the preview flow. [Integration and verification](docs/engineering/phase-07-evidence.md)
+The headless `GameSession.withCharmShop` factory composes the banking engine with passive charms, special-currency purchases, shop rotation and the charged Truth Lens. Phase 08 connects the live desktop to this factory. [Integration and verification](docs/engineering/phase-07-evidence.md)
+
+## Phase 08 campaign
+
+Run `.\gradlew.bat :desktop:run` and select **Start new run**. Open the briefing, read the wire, review a stake and confirm it. Use **Bank** and **Shop** from planning or results. After the third settlement, deposit before selecting **Close stage**. Seven successful stages offer an explicit endless choice. Use Tab and Shift+Tab to focus controls and Enter to activate a button. The historic layout is available with `--args=--preview`.
+
+[Rules and goals](docs/design/phase-08-progression-decisions.md) · [Architecture and replay](docs/architecture/progression-and-replay.md) · [Verification](docs/engineering/phase-08-evidence.md)

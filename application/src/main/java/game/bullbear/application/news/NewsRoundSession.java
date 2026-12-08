@@ -10,6 +10,7 @@ import game.bullbear.domain.game.GameRun;
 import game.bullbear.domain.game.NewsClaim;
 import game.bullbear.domain.game.RoundKey;
 import game.bullbear.domain.game.RunId;
+import game.bullbear.domain.game.StageProfile;
 import game.bullbear.domain.market.MarketEngine;
 import game.bullbear.domain.market.MarketEngine.PreparedRound;
 import game.bullbear.domain.market.MarketEngine.Resolution;
@@ -58,6 +59,7 @@ public final class NewsRoundSession {
     private final MarketRandom marketDraws;
     private final Function<RoundKey, Set<NewsSourceId>> entitlements;
     private final GameRun game;
+    private final StageProfile.Schedule schedule;
     private Accepted accepted;
     private Prepared prepared;
     private Proposal resolved;
@@ -65,12 +67,30 @@ public final class NewsRoundSession {
 
     public NewsRoundSession(
             RunId runId, long seed, GameRules gameRules, MarketRules marketRules, NewsRules rules) {
-        this(runId, seed, marketRules, rules, initialAccess(gameRules), null);
+        this(
+                runId,
+                seed,
+                marketRules,
+                rules,
+                initialAccess(gameRules),
+                null,
+                StageProfile.Schedule.BASELINE);
     }
 
     /** Reads access from the existing game owner on its coordinator thread. */
     public static NewsRoundSession withGameAccess(
             RunId runId, long seed, GameRun game, MarketRules marketRules, NewsRules rules) {
+        return withGameAccess(
+                runId, seed, game, marketRules, rules, StageProfile.Schedule.BASELINE);
+    }
+
+    public static NewsRoundSession withGameAccess(
+            RunId runId,
+            long seed,
+            GameRun game,
+            MarketRules marketRules,
+            NewsRules rules,
+            StageProfile.Schedule schedule) {
         Objects.requireNonNull(game);
         return new NewsRoundSession(
                 runId,
@@ -84,7 +104,8 @@ public final class NewsRoundSession {
                     }
                     return snapshot.visibleSources();
                 },
-                game);
+                game,
+                schedule);
     }
 
     private NewsRoundSession(
@@ -93,7 +114,8 @@ public final class NewsRoundSession {
             MarketRules marketRules,
             NewsRules rules,
             Function<RoundKey, Set<NewsSourceId>> entitlements,
-            GameRun game) {
+            GameRun game,
+            StageProfile.Schedule schedule) {
         this.rules = Objects.requireNonNull(rules);
         this.market = new MarketEngine(marketRules);
         this.newsDraws =
@@ -101,6 +123,7 @@ public final class NewsRoundSession {
         this.marketDraws = new MarketRandom(seed, marketRules);
         this.entitlements = entitlements;
         this.game = game;
+        this.schedule = Objects.requireNonNull(schedule);
         this.accepted = new Accepted(market.initial(runId), NewsHistory.empty());
     }
 
@@ -111,6 +134,7 @@ public final class NewsRoundSession {
         marketDraws = previous.marketDraws;
         entitlements = previous.entitlements;
         game = previous.game;
+        schedule = previous.schedule;
         accepted = next;
     }
 
@@ -122,8 +146,9 @@ public final class NewsRoundSession {
         if (prepared != null && prepared.edition().key().equals(key)) {
             return;
         }
-        var context = market.prepare(accepted.market(), key, marketDraws);
-        var edition = new NewsEngine(rules, effects).prepare(context, newsDraws);
+        var pressure = schedule.at(key.stage());
+        var context = market.prepare(accepted.market(), key, marketDraws, pressure);
+        var edition = new NewsEngine(rules, effects).prepare(context, newsDraws, pressure);
         prepared = new Prepared(context, edition);
         investigated = Map.of();
     }

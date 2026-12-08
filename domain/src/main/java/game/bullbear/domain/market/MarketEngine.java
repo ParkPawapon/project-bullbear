@@ -2,6 +2,7 @@ package game.bullbear.domain.market;
 
 import game.bullbear.domain.game.RoundKey;
 import game.bullbear.domain.game.RunId;
+import game.bullbear.domain.game.StageProfile;
 import game.bullbear.domain.market.MarketDraws.Channel;
 import game.bullbear.domain.market.MarketImpact.EventRef;
 import game.bullbear.domain.market.MarketSnapshot.HistoryRound;
@@ -23,6 +24,8 @@ import java.util.function.ToIntFunction;
 public final class MarketEngine {
     public static final int MAX_IMPACTS = 64;
     private final MarketRules rules;
+    private final List<MarketRules.Event> adverseEvents;
+    private final int adverseEventWeight;
 
     public record PlanningView(RoundKey key, MarketRegime mood, MarketSnapshot accepted) {}
 
@@ -44,6 +47,7 @@ public final class MarketEngine {
         private final MarketState previous;
         private final PlanningView planning;
         private final int sharedNoise;
+        private final int driftAdjustmentBps;
         private final Map<StockId, Integer> ownNoise;
         private final Optional<EventOccurrence> event;
 
@@ -51,11 +55,13 @@ public final class MarketEngine {
                 MarketState previous,
                 PlanningView planning,
                 int sharedNoise,
+                int driftAdjustmentBps,
                 Map<StockId, Integer> ownNoise,
                 Optional<EventOccurrence> event) {
             this.previous = previous;
             this.planning = planning;
             this.sharedNoise = sharedNoise;
+            this.driftAdjustmentBps = driftAdjustmentBps;
             this.ownNoise = ownNoise;
             this.event = event;
         }
@@ -93,6 +99,8 @@ public final class MarketEngine {
 
     public MarketEngine(MarketRules rules) {
         this.rules = Objects.requireNonNull(rules);
+        adverseEvents = rules.events().stream().filter(event -> event.shockBps() < 0).toList();
+        adverseEventWeight = adverseEvents.stream().mapToInt(MarketRules.Event::weight).sum();
     }
 
     public MarketState initial(RunId runId) {
@@ -108,6 +116,12 @@ public final class MarketEngine {
     }
 
     public PreparedRound prepare(MarketState state, RoundKey key, MarketDraws draws) {
+        return prepare(state, key, draws, StageProfile.NONE);
+    }
+
+    public PreparedRound prepare(
+            MarketState state, RoundKey key, MarketDraws draws, StageProfile pressure) {
+        Objects.requireNonNull(pressure);
         requireRules(state);
         Objects.requireNonNull(key);
         Objects.requireNonNull(draws);
@@ -145,32 +159,56 @@ public final class MarketEngine {
                 MarketRules.marketMap(
                         MarketRules.STOCKS,
                         stock ->
-                                MarketMath.scale(
-                                        noise(
-                                                draws,
-                                                ordinal,
-                                                Channel.STOCK_NOISE,
-                                                stock.name(),
-                                                rules.profiles().get(stock).ownAmplitudeBps()),
-                                        regime.volatility()));
+                                Math.toIntExact(
+                                        MarketMath.roundRatio(
+                                                (long)
+                                                                noise(
+                                                                        draws,
+                                                                        ordinal,
+                                                                        Channel.STOCK_NOISE,
+                                                                        stock.name(),
+                                                                        rules.profiles()
+                                                                                .get(stock)
+                                                                                .ownAmplitudeBps())
+                                                        * regime.volatility()
+                                                        * pressure.ownNoisePermille(),
+                                                1_000_000L)));
         return new PreparedRound(
                 state,
                 new PlanningView(key, mood, accepted),
                 sharedNoise,
+                pressure.driftAdjustmentBps(),
                 ownNoise,
-                prepareEvent(key, draws, ordinal, regime.eventChanceBps()));
+                prepareEvent(
+                        key,
+                        draws,
+                        ordinal,
+                        regime.eventChanceBps(),
+                        pressure.adverseEventBonusBps()));
     }
 
     private Optional<EventOccurrence> prepareEvent(
-            RoundKey key, MarketDraws draws, long ordinal, int chance) {
+            RoundKey key, MarketDraws draws, long ordinal, int chance, int adverseBonus) {
         int occurrence = draw(draws, ordinal, Channel.EVENT_OCCURRENCE, "", 0, MarketMath.BASIS);
-        if (occurrence >= chance) {
-            return Optional.empty();
+        if (occurrence < chance) {
+            return Optional.of(pickEvent(key, draws, ordinal, rules.events(), rules.eventWeight()));
         }
-        int selection = draw(draws, ordinal, Channel.EVENT_SELECTION, "", 0, rules.eventWeight());
-        MarketRules.Event event =
-                weightedChoice(rules.events(), MarketRules.Event::weight, selection);
-        return Optional.of(new EventOccurrence(new EventRef(key, event.id()), event));
+        int adverseEnd = Math.min(chance + adverseBonus, MarketMath.BASIS);
+        if (occurrence < adverseEnd && adverseEventWeight > 0) {
+            return Optional.of(pickEvent(key, draws, ordinal, adverseEvents, adverseEventWeight));
+        }
+        return Optional.empty();
+    }
+
+    private static EventOccurrence pickEvent(
+            RoundKey key,
+            MarketDraws draws,
+            long ordinal,
+            List<MarketRules.Event> events,
+            int weight) {
+        int selection = draw(draws, ordinal, Channel.EVENT_SELECTION, "", 0, weight);
+        var event = weightedChoice(events, MarketRules.Event::weight, selection);
+        return new EventOccurrence(new EventRef(key, event.id()), event);
     }
 
     public Resolution resolve(PreparedRound prepared, List<MarketImpact> impacts) {
@@ -235,7 +273,9 @@ public final class MarketEngine {
         MarketRules.Settings settings = rules.settings();
         StockProfile profile = rules.profiles().get(stock);
         MarketRules.Regime regime = rules.regimes().get(prepared.planning.mood());
-        int mood = MarketMath.scale(regime.driftBps(), profile.moodBeta());
+        int mood =
+                MarketMath.scale(
+                        regime.driftBps() + prepared.driftAdjustmentBps, profile.moodBeta());
         int common = MarketMath.scale(prepared.sharedNoise, profile.commonBeta());
         int own = prepared.ownNoise.get(stock);
         int momentum =

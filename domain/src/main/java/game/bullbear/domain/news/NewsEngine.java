@@ -4,6 +4,7 @@ import game.bullbear.domain.charm.CharmEffects;
 import game.bullbear.domain.game.NewsClaim;
 import game.bullbear.domain.game.NewsClaim.Polarity;
 import game.bullbear.domain.game.RoundKey;
+import game.bullbear.domain.game.StageProfile;
 import game.bullbear.domain.market.MarketEngine.EventOccurrence;
 import game.bullbear.domain.market.MarketEngine.PreparedRound;
 import game.bullbear.domain.market.MarketImpact;
@@ -45,6 +46,10 @@ public final class NewsEngine {
     }
 
     public NewsEdition prepare(PreparedRound market, NewsDraws draws) {
+        return prepare(market, draws, StageProfile.NONE);
+    }
+
+    public NewsEdition prepare(PreparedRound market, NewsDraws draws, StageProfile pressure) {
         var key = market.planning().key();
         var settings = rules.settings();
         int count =
@@ -56,7 +61,14 @@ public final class NewsEngine {
                                 "",
                                 0,
                                 settings.maxArticles() - settings.minArticles() + 1);
-        count = effects.articleCount(count, settings.maxArticles());
+        count =
+                effects.articleCount(
+                        Math.max(settings.minArticles(), count - pressure.fewerBaseReports()),
+                        settings.maxArticles());
+        int relatedChance =
+                Math.min(
+                        settings.relatedChanceBps() + pressure.relatedBonusBps(),
+                        NewsRules.BASIS - settings.eventChanceBps());
         List<Article> articles = new ArrayList<>(count);
         Set<Premise> used = new HashSet<>();
         List<RelatedPrimary> related = new ArrayList<>();
@@ -78,7 +90,7 @@ public final class NewsEngine {
             Source source = weighted(rules.sources(), Source::weight, sourceDraw);
             NewsClaim.Id id = publicHandle(key, draws, slot);
             int reportChoice = draw(draws, key, Channel.FOLLOWUP, "", slot, NewsRules.BASIS);
-            if (slot > 0 && reportChoice < settings.relatedChanceBps() && !related.isEmpty()) {
+            if (slot > 0 && reportChoice < relatedChance && !related.isEmpty()) {
                 RelatedPrimary earlier =
                         related.get(
                                 draw(
@@ -90,8 +102,8 @@ public final class NewsEngine {
                                         related.size()));
                 articles.add(relatedReport(key, draws, slot, id, source, earlier));
             } else if (slot > 0
-                    && reportChoice >= settings.relatedChanceBps()
-                    && reportChoice < settings.relatedChanceBps() + settings.eventChanceBps()
+                    && reportChoice >= relatedChance
+                    && reportChoice < relatedChance + settings.eventChanceBps()
                     && event.isPresent()) {
                 articles.add(eventReport(key, draws, slot, id, source, event.orElseThrow()));
             } else {

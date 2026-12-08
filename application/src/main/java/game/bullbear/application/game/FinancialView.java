@@ -1,7 +1,5 @@
 package game.bullbear.application.game;
 
-import static game.bullbear.domain.game.GamePhase.FINISHED;
-import static game.bullbear.domain.game.GamePhase.GAME_OVER;
 import static game.bullbear.domain.game.GamePhase.PLANNING;
 import static game.bullbear.domain.game.GamePhase.POST_RESULT;
 import static game.bullbear.domain.game.GamePhase.VICTORY;
@@ -231,7 +229,7 @@ public final class FinancialView {
 
     private static Optional<NextCreditEstimate> conditionalEstimate(
             GamePhase phase, CoinAmount bank, EconomyRules economy) {
-        if (phase == VICTORY || phase == GAME_OVER || phase == FINISHED) {
+        if (phase == VICTORY || phase.terminal()) {
             return Optional.empty();
         }
         return Optional.of(estimate(bank, economy));
@@ -277,7 +275,7 @@ public final class FinancialView {
     }
 
     private static int roundsRemainingInStage(RoundKey key, GamePhase phase) {
-        if (phase == VICTORY || phase == GAME_OVER || phase == FINISHED) {
+        if (phase == VICTORY || phase.terminal()) {
             return 0;
         }
         int remainingFromCurrent = RoundKey.ROUNDS_PER_STAGE - key.round() + 1;

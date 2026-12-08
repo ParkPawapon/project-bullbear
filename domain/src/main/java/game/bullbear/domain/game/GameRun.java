@@ -3,6 +3,7 @@ package game.bullbear.domain.game;
 import static game.bullbear.domain.game.GamePhase.FINISHED;
 import static game.bullbear.domain.game.GamePhase.GAME_OVER;
 import static game.bullbear.domain.game.GamePhase.INVESTMENT_COMMITTED;
+import static game.bullbear.domain.game.GamePhase.LIMIT_REACHED;
 import static game.bullbear.domain.game.GamePhase.PLANNING;
 import static game.bullbear.domain.game.GamePhase.POST_RESULT;
 import static game.bullbear.domain.game.GamePhase.ROUND_ENTRY;
@@ -44,6 +45,7 @@ public final class GameRun {
     private Set<NewsSourceId> visibleSources;
     private Shop shop;
     private long lastCharmInstance;
+    private RunStatistics statistics = RunStatistics.EMPTY;
 
     // These references exist only in the corresponding round windows.
     private RoundEntry entry;
@@ -93,6 +95,10 @@ public final class GameRun {
                 List.copyOf(truthLenses));
     }
 
+    public RunStatistics statistics() {
+        return statistics;
+    }
+
     public void enter(RoundEntry input) {
         require(input.key(), ROUND_ENTRY);
         CoinAmount credit = input.interest().plus(input.minimumIncome());
@@ -100,7 +106,9 @@ public final class GameRun {
             throw new IllegalArgumentException("Starting funds already cover the first round");
         }
         CoinAmount nextWallet = wallet.plus(credit);
+        var nextStatistics = statistics.enter(input);
         wallet = nextWallet;
+        statistics = nextStatistics;
         entry = input;
         phase = PLANNING;
     }
@@ -144,10 +152,12 @@ public final class GameRun {
         var nextResult =
                 new GameSnapshot.Result(
                         commitment, input.movements(), returned, input.reward(), nextWallet);
+        var nextStatistics = statistics.settle(nextResult);
         wallet = nextWallet;
         special = nextSpecial;
         shop = nextShop;
         result = nextResult;
+        statistics = nextStatistics;
         commitment = null;
         phase = POST_RESULT;
     }
@@ -194,6 +204,15 @@ public final class GameRun {
             throw new GameRejection(WRONG_PHASE);
         }
         phase = FINISHED;
+    }
+
+    /** The trusted coordinator has checked that no next stage can be represented. */
+    public void finishAtProgressionLimit(RoundKey expected) {
+        requireKey(expected);
+        if (!snapshot().canAdvanceEndless()) {
+            throw new GameRejection(WRONG_PHASE);
+        }
+        phase = LIMIT_REACHED;
     }
 
     Optional<RoundEntry> currentEntry() {
@@ -250,6 +269,7 @@ public final class GameRun {
                                 access.addAll(
                                         new CharmEffects(List.of(item))
                                                 .sources(rules.initialSources())));
+        var nextStatistics = statistics.purchase(special.units() - purchase.balance().units());
         if (purchase.lens()) {
             truthLenses.add(id);
         } else {
@@ -257,6 +277,7 @@ public final class GameRun {
         }
         lastCharmInstance = next;
         special = purchase.balance();
+        statistics = nextStatistics;
         shop = purchase.remaining();
         visibleSources = access;
     }

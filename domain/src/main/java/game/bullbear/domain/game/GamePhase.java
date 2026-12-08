@@ -7,10 +7,11 @@ public enum GamePhase {
     POST_RESULT,
     VICTORY,
     GAME_OVER,
-    FINISHED;
+    FINISHED,
+    LIMIT_REACHED;
 
     public boolean terminal() {
-        return this == GAME_OVER || this == FINISHED;
+        return this == GAME_OVER || this == FINISHED || this == LIMIT_REACHED;
     }
 
     public boolean stableInteraction() {

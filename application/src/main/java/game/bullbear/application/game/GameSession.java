@@ -35,6 +35,7 @@ import game.bullbear.domain.game.RoundKey;
 import game.bullbear.domain.game.RunId;
 import game.bullbear.domain.game.Shop;
 import game.bullbear.domain.game.SpecialCurrencyAmount;
+import game.bullbear.domain.game.StageProfile;
 import game.bullbear.domain.market.MarketRules;
 import game.bullbear.domain.news.HeadlineCatalog.Language;
 import game.bullbear.domain.news.NewsRules;
@@ -71,6 +72,7 @@ public final class GameSession {
             PortfolioPayout.RewardPolicy rewards,
             EconomyRules economy,
             ShopOffers shop,
+            StageProfile.Schedule schedule,
             CreditEvaluator creditEvaluator,
             RoundPreparer roundPreparer) {}
 
@@ -151,7 +153,8 @@ public final class GameSession {
                 economy,
                 creditEvaluator,
                 roundPreparer,
-                List.of());
+                List.of(),
+                StageProfile.Schedule.BASELINE);
     }
 
     private GameSession(
@@ -164,7 +167,8 @@ public final class GameSession {
             EconomyRules economy,
             CreditEvaluator creditEvaluator,
             RoundPreparer roundPreparer,
-            List<ShopItem> items) {
+            List<ShopItem> items,
+            StageProfile.Schedule schedule) {
         this.rules = Objects.requireNonNull(rules);
         this.catalog = Objects.requireNonNull(catalog);
         if (rules.startingCoin().units() <= 0) {
@@ -179,6 +183,7 @@ public final class GameSession {
                         Objects.requireNonNull(rewards),
                         Objects.requireNonNull(economy),
                         new ShopOffers(catalog, seed, items),
+                        Objects.requireNonNull(schedule),
                         Objects.requireNonNull(creditEvaluator),
                         Objects.requireNonNull(roundPreparer));
     }
@@ -198,6 +203,28 @@ public final class GameSession {
             MarketRules market,
             NewsRules news,
             PortfolioPayout.RewardPolicy rewards) {
+        return withCharmShop(rules, seed, market, news, rewards, EconomyTuning.provisional());
+    }
+
+    public static GameSession withCharmShop(
+            GameRules rules,
+            long seed,
+            MarketRules market,
+            NewsRules news,
+            PortfolioPayout.RewardPolicy rewards,
+            EconomyRules economy) {
+        return withCharmShop(
+                rules, seed, market, news, rewards, economy, StageProfile.Schedule.BASELINE);
+    }
+
+    public static GameSession withCharmShop(
+            GameRules rules,
+            long seed,
+            MarketRules market,
+            NewsRules news,
+            PortfolioPayout.RewardPolicy rewards,
+            EconomyRules economy,
+            StageProfile.Schedule schedule) {
         var items = List.of(ShopItem.values());
         var catalog =
                 new GameCatalog(
@@ -214,10 +241,11 @@ public final class GameSession {
                 market,
                 news,
                 rewards,
-                EconomyTuning.provisional(),
+                economy,
                 RoundCreditCalculator::calculateForRound,
                 GameSession::prepareClaims,
-                items);
+                items,
+                schedule);
     }
 
     public synchronized GameSnapshot start(RunId id) {
@@ -237,7 +265,12 @@ public final class GameSession {
                 trading == null
                         ? null
                         : NewsRoundSession.withGameAccess(
-                                id, trading.seed(), next, trading.market(), trading.news());
+                                id,
+                                trading.seed(),
+                                next,
+                                trading.market(),
+                                trading.news(),
+                                trading.schedule());
         var initial = next.snapshot();
         run = next;
         rounds = nextRounds;
@@ -246,6 +279,25 @@ public final class GameSession {
         depositReceipts.clear();
         lockedBonus = Optional.empty();
         return initial;
+    }
+
+    public List<ProgressionView.Stage> campaignStages(Language language) {
+        return ProgressionView.campaign(rules, schedule(), language);
+    }
+
+    public synchronized Optional<ProgressionView> progression(Language language) {
+        Objects.requireNonNull(language);
+        if (run == null) {
+            return Optional.empty();
+        }
+        var state = run.snapshot();
+        return Optional.of(
+                ProgressionView.from(
+                        state, run.statistics(), schedule(), language, atProgressionLimit(state)));
+    }
+
+    private StageProfile.Schedule schedule() {
+        return trading == null ? StageProfile.Schedule.BASELINE : trading.schedule();
     }
 
     public synchronized Optional<GameSnapshot> view() {
@@ -617,6 +669,33 @@ public final class GameSession {
             return run.snapshot();
         } catch (ArithmeticException outOfRange) {
             throw new GameRejection(NUMERICAL_LIMIT);
+        }
+    }
+
+    /** Explicitly ends a successful run when the next endless identity or goal cannot fit. */
+    public synchronized GameSnapshot finishAtProgressionLimit(RoundKey key) {
+        requireRounds();
+        var state = run.snapshot();
+        if (!state.key().equals(key)) {
+            throw new GameRejection(STALE_INPUT);
+        }
+        if (!atProgressionLimit(state)) {
+            throw new GameRejection(WRONG_PHASE);
+        }
+        run.finishAtProgressionLimit(key);
+        return run.snapshot();
+    }
+
+    private boolean atProgressionLimit(GameSnapshot state) {
+        if (trading == null || !state.canAdvanceEndless()) {
+            return false;
+        }
+        try {
+            Math.incrementExact(state.key().stage());
+            trading.economy().endlessGoal().nextGoal(state.goal());
+            return false;
+        } catch (ArithmeticException exhausted) {
+            return true;
         }
     }
 

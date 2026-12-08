@@ -4,14 +4,22 @@ import com.badlogic.gdx.backends.lwjgl3.Lwjgl3Application;
 import com.badlogic.gdx.backends.lwjgl3.Lwjgl3ApplicationConfiguration;
 import com.badlogic.gdx.graphics.glutils.HdpiMode;
 import game.bullbear.application.catalog.GameDesignCatalog;
+import game.bullbear.application.game.GameSession;
+import game.bullbear.domain.economy.EconomyTuning;
+import game.bullbear.domain.game.CampaignTuning;
+import game.bullbear.domain.game.PortfolioPayout;
+import game.bullbear.domain.game.StageProfile;
+import game.bullbear.domain.market.MarketTuning;
+import game.bullbear.domain.news.NewsTuning;
 import game.bullbear.presentation.FoundationGame;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.SecureRandom;
 import java.util.Locale;
 
 public final class DesktopLauncher {
     private static final String USAGE =
-            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics]";
+            "Usage: bullbear [--help | --version | --smoke-test | --diagnostics | --preview]";
 
     private DesktopLauncher() {}
 
@@ -29,6 +37,7 @@ public final class DesktopLauncher {
             System.out.println(USAGE);
             System.out.println("  --smoke-test  Render a real frame and exit.");
             System.out.println("  --diagnostics Print frame and display diagnostics.");
+            System.out.println("  --preview     Open the original interface walkthrough.");
             return;
         }
         if (options == LauncherOptions.VERSION) {
@@ -71,8 +80,16 @@ public final class DesktopLauncher {
             }
             boolean smokeTest = options == LauncherOptions.SMOKE_TEST;
             boolean diagnostics = options == LauncherOptions.DIAGNOSTICS || settings.diagnostics();
+            var seeds = new SecureRandom();
+            boolean preview = options == LauncherOptions.PREVIEW;
             var game =
-                    new FoundationGame(new GameDesignCatalog(), smokeTest, diagnostics, version());
+                    new FoundationGame(
+                            new GameDesignCatalog(),
+                            smokeTest,
+                            diagnostics,
+                            version(),
+                            preview,
+                            () -> campaign(seeds.nextLong()));
             try {
                 new Lwjgl3Application(game, windowConfiguration(settings, smokeTest));
                 if (smokeTest) {
@@ -92,6 +109,17 @@ public final class DesktopLauncher {
                 return 1;
             }
         }
+    }
+
+    static GameSession campaign(long seed) {
+        return GameSession.withCharmShop(
+                CampaignTuning.normal(),
+                seed,
+                MarketTuning.provisional(),
+                NewsTuning.provisional(),
+                PortfolioPayout.RewardPolicy.provisional(),
+                EconomyTuning.provisional(),
+                StageProfile.Schedule.NORMAL);
     }
 
     static String version() {
